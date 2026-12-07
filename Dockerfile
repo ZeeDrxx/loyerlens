@@ -1,5 +1,6 @@
 # Image de service : code + bundle champion figé + rapports d'évaluation (pas d'accès MLflow en production).
 FROM python:3.12-slim
+LABEL org.opencontainers.image.source="https://github.com/ZeeDrxx/loyerlens" org.opencontainers.image.licenses="MIT"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY requirements-runtime.txt .
