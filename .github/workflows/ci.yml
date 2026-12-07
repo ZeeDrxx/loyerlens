@@ -49,5 +49,5 @@ jobs:
         run: |
           REPO="ghcr.io/${GITHUB_REPOSITORY,,}"
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker tag loyerlens-api:ci "$REPO/api:${GITHUB_SHA}" && docker push "$REPO/api:${GITHUB_SHA}"
-          docker tag loyerlens-ui:ci "$REPO/ui:${GITHUB_SHA}" && docker push "$REPO/ui:${GITHUB_SHA}"
+          docker tag loyerlens-api:ci "$REPO:api-${GITHUB_SHA}" && docker push "$REPO:api-${GITHUB_SHA}"
+          docker tag loyerlens-ui:ci "$REPO:ui-${GITHUB_SHA}" && docker push "$REPO:ui-${GITHUB_SHA}"

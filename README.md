@@ -83,7 +83,7 @@ Le compte admin est créé au démarrage à partir de `ADMIN_EMAIL` et `ADMIN_PA
 
 ## Exploitation
 
-- **Retour arrière** : la CI publie une image par commit (`ghcr.io/zeedrxx/loyerlens/api:<sha>`). Pour revenir en arrière, on redéploie l'image précédente : `API_IMAGE=ghcr.io/...:<sha précédent> docker compose up -d api`. Dans MLflow, l'alias `previous` garde la version d'avant.
+- **Retour arrière** : la CI publie une image par commit (`ghcr.io/zeedrxx/loyerlens:api-<sha>`). Pour revenir en arrière, on redéploie l'image précédente : `API_IMAGE=ghcr.io/zeedrxx/loyerlens:api-<sha précédent> docker compose up -d api`. Dans MLflow, l'alias `previous` garde la version d'avant.
 - **Alertes** (`monitoring/alerts.yml`) : p95 > 300 ms, plus de 2 % de 5xx, plus de 20 % d'estimations hors domaine.
 - **Dérive** : `python -m loyer.monitor [--current export.csv]` produit `reports/drift.html`. La qualité réelle se lit uniquement sur les loyers réels reçus (`/api/v1/analytics/feedback`).
 

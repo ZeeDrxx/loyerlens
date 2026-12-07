@@ -408,7 +408,7 @@
 <figure><img src="img/ui_analyste.jpg" style="max-width:78%"><figcaption>Figure 9 — Vue analyste : version servie, qualité en production, erreur hors ligne par État, activité par zone.</figcaption></figure>
 
 <h2>7.4 Mise à jour et retour arrière</h2>
-<p>Une mise à jour suit toujours le même chemin : un nouveau run est enregistré dans le registre, passe le contrôle qualité, est promu explicitement, puis la CI construit une nouvelle image étiquetée par son SHA. Pour revenir en arrière, on redéploie l'image précédente (<code>API_IMAGE=ghcr.io/zeedrxx/loyerlens/api:&lt;sha&gt; docker compose up -d api</code>). Aucun réentraînement n'est nécessaire, et l'alias MLflow <code>previous</code> garde la trace de la version d'avant. Comme chaque estimation stocke la version du modèle, on peut comparer la qualité avant et après le changement.</p>
+<p>Une mise à jour suit toujours le même chemin : un nouveau run est enregistré dans le registre, passe le contrôle qualité, est promu explicitement, puis la CI construit une nouvelle image étiquetée par son SHA. Pour revenir en arrière, on redéploie l'image précédente (<code>API_IMAGE=ghcr.io/zeedrxx/loyerlens:api-&lt;sha&gt; docker compose up -d api</code>). Aucun réentraînement n'est nécessaire, et l'alias MLflow <code>previous</code> garde la trace de la version d'avant. Comme chaque estimation stocke la version du modèle, on peut comparer la qualité avant et après le changement.</p>
 
 <h1>8. Limites, éthique et conformité</h1>
 <ul>
