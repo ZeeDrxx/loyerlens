@@ -1,0 +1,19 @@
+{
+  "version": "3",
+  "run_id": "2d153eddd16b4674be4e7b84a67e2f9b",
+  "algorithm": "hist_gradient_boosting",
+  "validation": {
+    "ridge": 356.33,
+    "random_forest": 200.53,
+    "hist_gradient_boosting": 186.55
+  },
+  "baseline_validation_mae": 355.41,
+  "conformal_log_q": 0.18366581118095393,
+  "splits": {
+    "train": 50605,
+    "validation": 12651,
+    "calibration": 8435,
+    "test": 12652
+  },
+  "data_sha256": "3a22dd3ade3a4e6e49a34b0b409e1f68720318313fb1e490ebaa0383f69c56f8"
+}

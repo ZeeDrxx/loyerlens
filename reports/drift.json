@@ -1,0 +1,16 @@
+{
+  "simulated": true,
+  "ks_pvalues": {
+    "square_feet": 5.6949085584773104e-158,
+    "bedrooms": 1.0,
+    "bathrooms": 0.9455961514295407,
+    "latitude": 0.8373232928130983,
+    "longitude": 0.3387930379978021
+  },
+  "threshold": 0.002,
+  "drifted": [
+    "square_feet"
+  ],
+  "alert": true,
+  "performance_known": false
+}

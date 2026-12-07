@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LoyerLens — Rapport de projet</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm;
+    @bottom-center { content: counter(page) " / " counter(pages); font: 9pt "Segoe UI", sans-serif; color: #666; }
+    @top-right { content: "LoyerLens — Sujet 14"; font: 8.5pt "Segoe UI", sans-serif; color: #888; } }
+  @page :first { @bottom-center { content: none; } @top-right { content: none; } }
+  body { font-family: "Cambria", "Georgia", serif; font-size: 10.8pt; line-height: 1.48; color: #1b1f24; text-align: justify; hyphens: auto; }
+  h1, h2, h3, .cover, table, figcaption, .kpi, code, pre { font-family: "Segoe UI", "Calibri", sans-serif; }
+  h1 { font-size: 17pt; color: #0b3d91; border-bottom: 2px solid #0b3d91; padding-bottom: 3px; margin-top: 0; break-before: page; }
+  h2 { font-size: 12.5pt; color: #0b3d91; margin: 16px 0 6px; }
+  h3 { font-size: 11pt; margin: 12px 0 4px; }
+  p { margin: 5px 0 7px; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 8px 0 10px; break-inside: avoid; }
+  th, td { border: 1px solid #c8ced6; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #eaf0fa; }
+  td.n, th.n { text-align: right; }
+  figure { margin: 10px 0; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid #d0d7de; }
+  figcaption { font-size: 8.8pt; color: #444; margin-top: 4px; }
+  code { font-size: 9pt; background: #f3f5f7; padding: 0 3px; border-radius: 3px; }
+  pre { font-size: 8.4pt; background: #f6f8fa; border: 1px solid #d0d7de; padding: 7px 9px; white-space: pre-wrap; break-inside: avoid; text-align: left; }
+  .ok { color: #1a7f37; font-weight: 600; } .ko { color: #cf222e; font-weight: 600; }
+  .note { background: #fff8e5; border-left: 4px solid #d4a72c; padding: 6px 10px; font-size: 9.8pt; margin: 8px 0; }
+  .cover { height: 245mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+  .cover .school { font-size: 12pt; color: #333; letter-spacing: .5px; }
+  .cover .title { font-size: 30pt; font-weight: 700; color: #0b3d91; margin-top: 50mm; }
+  .cover .subtitle { font-size: 14pt; color: #333; margin-top: 6mm; }
+  .cover .meta { font-size: 11pt; line-height: 1.8; }
+  .cover hr { width: 40%; border: 0; border-top: 2px solid #0b3d91; margin: 8mm auto; }
+  .toc ol { line-height: 1.75; font-family: "Segoe UI", sans-serif; font-size: 10.5pt; }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0 12px; }
+  .kpi div { border: 1px solid #c8ced6; border-radius: 6px; padding: 6px; text-align: center; font-size: 8.6pt; }
+  .kpi b { display: block; font-size: 15pt; color: #0b3d91; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .abstract { border: 1px solid #c8ced6; padding: 8px 12px; border-radius: 6px; background: #fafbfc; }
+  ul { margin: 4px 0 8px; padding-left: 20px; } li { margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="school">École Marocaine des Sciences de l'Ingénieur (EMSI)<br>5<sup>e</sup> année — Semestre 9<br>Module : Développement et déploiement d'applications intelligentes</div>
+  <div>
+    <div class="title">LoyerLens</div>
+    <div class="subtitle">Estimation et comparaison de loyers immobiliers<br>avec explicabilité, intervalle de confiance et détection hors domaine</div>
+    <hr>
+    <div class="subtitle" style="font-size:11.5pt">Rapport de projet de contrôle — Sujet 14</div>
+  </div>
+  <div class="meta">
+    <b>Réalisé par</b><br>Zayd Bentalha · Racha Kebiri · Hajar Zaitouni<br><br>
+    Année universitaire 2026–2027 · Décembre 2026<br>
+    Code source : <span style="font-family:Consolas,monospace">github.com/ZeeDrxx/loyerlens</span>
+  </div>
+</section>
+
+<h1 style="break-before: page">Résumé</h1>
+<div class="abstract">
+<p>Ce rapport présente <b>LoyerLens</b>, une application intelligente qui estime le loyer mensuel d'un logement à partir de ses caractéristiques. Elle accompagne chaque estimation de quatre éléments : un intervalle de prédiction à 80 %, cinq biens comparables, une explication des facteurs et un niveau de fiabilité qui signale les logements éloignés des données d'apprentissage. Le modèle est un <i>HistGradientBoostingRegressor</i> entraîné sur log(loyer) à partir de 84 343 annonces américaines nettoyées (jeu UCI <i>Apartment for Rent Classified</i>, CC BY 4.0). Il est comparé à une référence métier : la médiane du prix au pied carré de la ville, multipliée par la surface.</p>
+<p>Sur un jeu de test de 12 652 annonces jamais vues, l'erreur absolue moyenne est de <b>183 $</b>, contre 344 $ pour la référence (ratio 0,53). Le R² vaut 0,82 et l'erreur relative moyenne 11,8 %. L'intervalle conforme couvre <b>80,2 %</b> des loyers réels. Les estimations signalées ont une erreur <b>1,78 fois</b> plus forte que les autres, ce qui montre que le signalement est utile. La p95 de latence de l'API est de <b>166 ms</b>, sous l'objectif de 300 ms.</p>
+<p>La solution suit une chaîne MLOps complète :</p>
+<ul>
+<li>contrats de données Pandera et pipeline DVC ;</li>
+<li>suivi et registre MLflow avec contrôle qualité et promotion explicite ;</li>
+<li>orchestration Prefect ;</li>
+<li>API FastAPI sécurisée (JWT, argon2, rôles) sur PostgreSQL ;</li>
+<li>interface Streamlit ;</li>
+<li>conteneurisation Docker Compose ;</li>
+<li>intégration continue GitHub Actions avec images immuables ;</li>
+<li>supervision Prometheus/Grafana et suivi de dérive Evidently.</li>
+</ul>
+</div>
+<p style="margin-top:10px"><b>Mots-clés :</b> régression, gradient boosting, prédiction conforme, SHAP, détection hors distribution, MLOps, FastAPI, MLflow, DVC.</p>
+
+<div class="toc">
+<h2>Sommaire</h2>
+<ol>
+  <li>Introduction et problématique</li>
+  <li>Données : source, contrats et nettoyage</li>
+  <li>Méthodologie du composant intelligent</li>
+  <li>Architecture logicielle et chaîne MLOps</li>
+  <li>API, base de données, sécurité et interface</li>
+  <li>Évaluation et résultats</li>
+  <li>Exploitation : supervision, dérive et retour arrière</li>
+  <li>Limites, éthique et conformité</li>
+  <li>Organisation du travail</li>
+  <li>Conclusion et perspectives</li>
+  <li>Références</li>
+  <li>Annexes</li>
+</ol>
+</div>
+
+<h1>1. Introduction et problématique</h1>
+<p>Fixer ou vérifier un loyer est une décision fréquente et coûteuse en cas d'erreur. Un propriétaire qui surestime voit son bien rester vacant ; un locataire qui ne connaît pas le marché paie trop cher. Les approches courantes reposent sur l'intuition ou sur un ratio « prix au mètre carré » du quartier. Ce ratio est simple, mais il ignore le nombre de pièces, les équipements et les effets non linéaires de la surface, et il ne dit rien de sa propre incertitude.</p>
+<p>Le sujet 14 du catalogue demande une application qui <i>estime un loyer, montre des biens comparables, explique les facteurs, mesure l'erreur par zone et signale les logements éloignés des données d'apprentissage</i>. Nous en tirons cinq questions de recherche appliquée :</p>
+<ul>
+  <li><b>Q1.</b> Un modèle d'apprentissage automatique bat-il nettement la référence métier, globalement et dans chaque zone ?</li>
+  <li><b>Q2.</b> Peut-on fournir un intervalle dont la couverture annoncée (80 %) est réellement tenue ?</li>
+  <li><b>Q3.</b> Peut-on reconnaître à l'avance les estimations peu fiables ?</li>
+  <li><b>Q4.</b> Comment expliquer une estimation à un non-spécialiste ?</li>
+  <li><b>Q5.</b> Comment livrer, surveiller et faire évoluer ce modèle de façon reproductible et sûre ?</li>
+</ul>
+<p>Les exigences communes du module s'ajoutent à ces questions :</p>
+<ul>
+  <li>une source de données autorisée ;</li>
+  <li>une comparaison à une référence ;</li>
+  <li>une API, une interface, une base de données et une authentification ;</li>
+  <li>une évaluation chiffrée, des tests et une conteneurisation.</li>
+</ul>
+<p>Le cadrage a fixé des indicateurs mesurables avant le développement (tableau 1).</p>
+<table>
+<tr><th>#</th><th>Indicateur (KPI)</th><th>Cible</th><th>Question</th></tr>
+<tr><td>K1</td><td>MAE du modèle / MAE de la référence (test)</td><td>≤ 0,80</td><td>Q1</td></tr>
+<tr><td>K2</td><td>Zones (villes, n ≥ 30) où le modèle fait pire que la référence</td><td>0</td><td>Q1</td></tr>
+<tr><td>K3</td><td>Couverture empirique de l'intervalle à 80 %</td><td>75 – 85 %</td><td>Q2</td></tr>
+<tr><td>K4</td><td>MAE des cas signalés / MAE des cas « fiables »</td><td>≥ 1,5</td><td>Q3</td></tr>
+<tr><td>K5</td><td>Latence p95 de <code>POST /api/v1/estimations</code></td><td>&lt; 300 ms</td><td>Q5</td></tr>
+<tr><td>K6</td><td>Revue qualitative des 20 pires erreurs</td><td>réalisée</td><td>Q1, Q3</td></tr>
+</table>
+<p style="text-align:center;font-size:9pt;color:#444">Tableau 1 — Indicateurs fixés au cadrage.</p>
+
+<h1>2. Données : source, contrats et nettoyage</h1>
+<h2>2.1 Source et licence</h2>
+<p>Nous utilisons le jeu <i>Apartment for Rent Classified</i> du UCI Machine Learning Repository [1] (DOI 10.24432/C5X623), publié sous licence <b>CC BY 4.0</b>. La licence autorise la réutilisation avec attribution, et l'attribution figure dans le README, l'API (<code>/api/v1/model</code>) et l'interface. Le jeu contient 100 000 annonces de location publiées aux États-Unis entre décembre 2018 et décembre 2019, décrites par 22 colonnes : prix, surface, chambres, salles de bain, équipements, animaux, photo, frais, ville, État, latitude, longitude, horodatage, etc.</p>
+<div class="note">Les données décrivent le marché américain de 2019. Elles servent à démontrer la méthode, pas à estimer des loyers au Maroc. Le modèle se transposerait à un jeu local sous licence compatible sans changer l'architecture.</div>
+<p>Les données ne sont <b>jamais versionnées dans Git</b>. L'étape DVC <code>download</code> télécharge l'archive officielle et extrait le fichier de 100 000 lignes. Les empreintes SHA-256 du fichier brut et du fichier nettoyé sont journalisées dans les rapports et dans MLflow.</p>
+
+<h2>2.2 Contrats de données (Pandera)</h2>
+<p>Deux contrats encadrent les données :</p>
+<ul>
+<li><b>Contrat brut.</b> Il vérifie la structure et les types : identifiant entier, horodatage positif, champs numériques convertibles. Une rupture de format de la source arrête donc le pipeline dès l'étape <code>validate</code>.</li>
+<li><b>Contrat nettoyé.</b> Il impose des bornes métier : loyer entre 200 et 15 000 $, surface entre 150 et 6 000 pi², au plus 9 chambres, salles de bain entre 0,5 et 9, coordonnées dans le territoire américain, code d'État valide et identifiant unique.</li>
+</ul>
+<p>Les tests unitaires vérifient que chaque contrat rejette bien les cas invalides.</p>
+
+<h2>2.3 Nettoyage</h2>
+<table>
+<tr><th>Étape</th><th class="n">Lignes restantes</th><th>Justification</th></tr>
+<tr><td>Lecture du brut</td><td class="n">99 492</td><td>508 lignes mal formées (séparateur « ; » présent dans le texte libre) ignorées par le lecteur CSV</td></tr>
+<tr><td>Loyer mensuel en USD</td><td class="n">99 488</td><td>Périmètre : <code>price_type = Monthly</code>, <code>currency = USD</code></td></tr>
+<tr><td>Champs critiques renseignés</td><td class="n">99 004</td><td>Prix, surface, pièces, coordonnées, ville, État</td></tr>
+<tr><td>Bornes métier et prix/pi² entre 0,2 et 12 $</td><td class="n">98 963</td><td>Supprime les saisies aberrantes (loyer annuel, surface erronée)</td></tr>
+<tr><td>Doublons (identifiant, puis mêmes coordonnées, prix et pièces)</td><td class="n"><b>84 343</b></td><td>14 620 annonces republiées : les garder gonflerait artificiellement les scores, car la même annonce se retrouverait en entraînement et en test</td></tr>
+</table>
+<p>Le jeu final couvre <b>51 États</b> et <b>2 975 villes</b>. Le loyer médian est de 1 385 $ (moyenne 1 559 $, écart-type 826 $) et la surface médiane de 903 pi². Le Texas et la Californie représentent chacun environ 11 % des annonces.</p>
+<p>La colonne <code>price_display</code> est exclue, car c'est une <b>fuite de la cible</b> : elle contient le prix en texte. Le titre et le corps de l'annonce sont laissés hors du périmètre minimal (MVP) ; ils restent une piste d'amélioration.</p>
+
+<h2>2.4 Variables du modèle</h2>
+<p>La fonction <code>build_features</code> sert à la fois à l'entraînement et à l'API. Un seul code prépare donc les données hors ligne et en service, ce qui évite l'écart entre les deux (<i>training/serving skew</i>). Le modèle utilise 21 variables :</p>
+<ul>
+<li><b>Numériques :</b> surface, chambres, salles de bain, latitude, longitude, nombre d'équipements, mois de l'annonce.</li>
+<li><b>Indicateurs binaires :</b> parking, piscine, salle de sport, lave-linge/sèche-linge, lave-vaisselle, climatisation, terrasse, réfrigérateur, chats acceptés, chiens acceptés, photo, vignette, frais.</li>
+<li><b>Catégorielle :</b> l'État.</li>
+</ul>
+<p>La cible est log(loyer). Ce choix stabilise la variance, rend les erreurs relatives (une erreur de 100 $ n'a pas le même poids à 700 $ qu'à 5 000 $) et donne aux contributions SHAP une lecture multiplicative, donc en pourcentage.</p>
+
+<h1>3. Méthodologie du composant intelligent</h1>
+<h2>3.1 Protocole expérimental</h2>
+<p>Le découpage est aléatoire et déterministe (graine 42) :</p>
+<ul>
+<li><b>60 % entraînement</b> (50 605 lignes) : apprentissage des modèles.</li>
+<li><b>15 % validation</b> (12 651) : choix du modèle et réglage des règles de fiabilité.</li>
+<li><b>10 % calibration</b> (8 435) : calcul de l'intervalle conforme et des seuils hors distribution.</li>
+<li><b>15 % test</b> (12 652) : ouvert uniquement par l'étape <code>evaluate</code>, pour le candidat retenu.</li>
+</ul>
+<p>Le code applique cette séparation stricte : <code>train.py</code> ne lit jamais le test.</p>
+
+<h2>3.2 Références et candidats</h2>
+<ul>
+  <li><b>Référence métier (prix/pi²).</b> Elle prend la médiane du prix au pied carré de la ville si celle-ci compte au moins 30 annonces d'entraînement. Sinon, elle prend celle de l'État, et à défaut la médiane nationale. Le résultat est multiplié par la surface. C'est l'heuristique d'un agent immobilier, et la barre à battre.</li>
+  <li><b>Ridge</b> sur variables standardisées et État encodé en one-hot : une référence linéaire.</li>
+  <li><b>Random Forest</b> : 150 arbres, au moins 3 observations par feuille, 50 % des variables par nœud.</li>
+  <li><b>HistGradientBoosting</b> : 1 500 itérations, taux 0,05, 127 feuilles, au moins 10 observations par feuille, régularisation L2 = 1.</li>
+</ul>
+<table>
+<tr><th>Modèle</th><th class="n">MAE validation ($)</th><th>Remarque</th></tr>
+<tr><td>Référence prix/pi²</td><td class="n">355,4</td><td>—</td></tr>
+<tr><td>Ridge (log)</td><td class="n">356,3</td><td>Pas mieux que la référence : la relation est très non linéaire et géographique</td></tr>
+<tr><td>Random Forest</td><td class="n">200,5</td><td>SHAP en 233 ms par estimation, bundle de 62 Mo</td></tr>
+<tr><td><b>HistGradientBoosting</b></td><td class="n"><b>186,6</b></td><td><b>Retenu</b> : meilleur score, SHAP en 24 ms, bundle de 13 Mo</td></tr>
+</table>
+<p>Un premier réglage du boosting (700 itérations, 63 feuilles) donnait 202 $ et perdait de peu contre la forêt. Nous avons comparé deux réglages plus riches <i>sur la validation uniquement</i>. Le plus riche (2 500 itérations, 255 feuilles) gagnait encore 3,6 $ de MAE, mais quadruplait le temps de SHAP (111 ms). Il menaçait donc l'objectif K5 pour un gain marginal, et nous ne l'avons pas retenu.</p>
+
+<h2>3.3 Intervalle de prédiction par prédiction conforme</h2>
+<p>Nous utilisons la prédiction conforme « split » [2], qui donne une couverture garantie en échantillon fini sans hypothèse sur la loi des erreurs. Les étapes sont les suivantes :</p>
+<ul>
+<li>Sur le jeu de calibration, on calcule les résidus absolus en log : r<sub>i</sub> = |log y<sub>i</sub> − f(x<sub>i</sub>)|.</li>
+<li>On prend leur quantile d'ordre ⌈(n+1)·0,8⌉/n, noté q̂.</li>
+<li>L'intervalle vaut [ŷ·e<sup>−q̂</sup> ; ŷ·e<sup>+q̂</sup>].</li>
+</ul>
+<p>Comme on travaille en log, l'intervalle est multiplicatif : sa largeur est proportionnelle au loyer, ce qui est réaliste. Nous obtenons q̂ = 0,184, soit environ −17 % / +20 % autour de l'estimation. La garantie est marginale (en moyenne sur la population) et non conditionnelle à chaque logement ; la section 8 discute ce point.</p>
+
+<h2>3.4 Biens comparables</h2>
+<p>Un BallTree en distance haversine (sur la sphère terrestre) indexe les coordonnées des annonces d'entraînement. Pour un logement, on récupère ses 60 voisins géographiques, puis on les reclasse avec un score de dissimilarité :</p>
+<p style="text-align:center">s = 3·|log(S<sub>c</sub>/S)| + |ch<sub>c</sub> − ch| + 0,5·|sdb<sub>c</sub> − sdb| + d<sub>km</sub>/10</p>
+<p>Les 5 meilleurs sont affichés sur une carte Leaflet, avec leur loyer, leur surface et leur prix au pied carré. Le score combine proximité et ressemblance, comme le ferait un expert.</p>
+
+<h2>3.5 Explication des facteurs (SHAP)</h2>
+<p>TreeExplainer [3] calcule des valeurs de Shapley exactes pour les modèles à arbres. Les contributions φ<sub>j</sub>, exprimées en log, sont regroupées en 8 facteurs lisibles : surface, chambres, salles de bain, localisation (latitude, longitude, État), équipements, animaux, annonce (photo, frais) et saison. Chaque facteur est converti en effet multiplicatif e<sup>Σφ</sup> − 1. L'utilisateur lit donc par exemple « localisation : +47 % », « surface : −5 % » à partir d'un loyer de départ (la prédiction moyenne du modèle). Le choix du HistGradientBoosting a aussi été guidé par la compatibilité et la rapidité de SHAP.</p>
+
+<h2>3.6 Détection hors domaine</h2>
+<p>Quatre signaux complémentaires sont appris sur l'entraînement et calibrés sur la calibration :</p>
+<ol>
+<li><b>Plages</b> : surface, chambres ou salles de bain hors de l'intervalle [0,5 % ; 99,5 %] observé à l'entraînement.</li>
+<li><b>Densité locale</b> : distance moyenne aux 10 plus proches voisins dans l'espace standardisé (log surface, pièces, latitude, longitude). Deux seuils sont fixés aux quantiles 90 % et 99 % de cette distance sur la calibration.</li>
+<li><b>Isolation Forest</b> [4] (contamination 1 %) : détecte les combinaisons atypiques.</li>
+<li><b>Couverture de la zone</b> : nombre d'annonces de la ville à l'entraînement.</li>
+</ol>
+<p>Les niveaux sont attribués ainsi :</p>
+<ul>
+<li><b>hors domaine</b> : une plage est violée, ou le logement dépasse le seuil kNN p99 et est isolé.</li>
+<li><b>prudence</b> : au moins un autre signal (kNN &gt; p90, Isolation Forest, ville inconnue).</li>
+<li><b>fiable</b> : aucun signal.</li>
+</ul>
+<div class="note"><b>Révision documentée.</b> La première version classait en « prudence » toute ville de moins de 30 annonces. Sur le test, le KPI K4 n'était alors que de 1,11, car 28 % des cas étaient signalés sans être réellement plus erronés. Nous avons diagnostiqué ce problème <i>sur la validation</i>, sans réutiliser le test. Une zone de 1 à 29 annonces n'a pas d'erreur plus forte (MAE 163–206 $ contre 187 $ en moyenne), alors qu'une ville totalement absente en a une (309 $). La distance kNN au-delà de p90 est aussi très prédictive (328 $ contre environ 165 $). La règle a été corrigée en conséquence : une petite zone n'est plus qu'une information. Le modèle lui-même est inchangé. Le test a donc été lu deux fois pour le réglage des règles de fiabilité ; nous le signalons par transparence.</div>
+
+<h1>4. Architecture logicielle et chaîne MLOps</h1>
+<figure>
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="11">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#444"/></marker></defs>
+  <rect x="5" y="5" width="235" height="320" rx="10" fill="#eef4ff" stroke="#0b3d91"/><text x="122" y="24" text-anchor="middle" font-weight="700" fill="#0b3d91">Hors ligne (DVC + Prefect)</text>
+  <rect x="262" y="5" width="225" height="320" rx="10" fill="#f3f0ff" stroke="#6639ba"/><text x="374" y="24" text-anchor="middle" font-weight="700" fill="#6639ba">CI/CD (GitHub Actions)</text>
+  <rect x="509" y="5" width="246" height="320" rx="10" fill="#eefbf1" stroke="#1a7f37"/><text x="632" y="24" text-anchor="middle" font-weight="700" fill="#1a7f37">En service (Docker Compose)</text>
+  <g fill="#fff" stroke="#888">
+    <rect x="25" y="40" width="195" height="26" rx="5"/><rect x="25" y="80" width="195" height="26" rx="5"/><rect x="25" y="120" width="195" height="26" rx="5"/>
+    <rect x="25" y="160" width="195" height="26" rx="5"/><rect x="25" y="200" width="195" height="26" rx="5"/><rect x="25" y="250" width="195" height="46" rx="5"/>
+    <rect x="280" y="40" width="190" height="26" rx="5"/><rect x="280" y="80" width="190" height="26" rx="5"/><rect x="280" y="120" width="190" height="26" rx="5"/>
+    <rect x="280" y="160" width="190" height="26" rx="5"/><rect x="280" y="200" width="190" height="26" rx="5"/><rect x="280" y="250" width="190" height="46" rx="5"/>
+    <rect x="527" y="40" width="210" height="30" rx="5"/><rect x="527" y="95" width="210" height="44" rx="5"/><rect x="527" y="165" width="100" height="30" rx="5"/>
+    <rect x="637" y="165" width="100" height="30" rx="5"/><rect x="527" y="225" width="100" height="30" rx="5"/><rect x="637" y="225" width="100" height="30" rx="5"/>
+  </g>
+  <g text-anchor="middle" fill="#1b1f24">
+    <text x="122" y="57">download (UCI, CC BY 4.0)</text><text x="122" y="97">validate (Pandera brut)</text><text x="122" y="137">clean (bornes, doublons)</text>
+    <text x="122" y="177">train (3 candidats + conforme)</text><text x="122" y="217">evaluate (test, KPI, gate)</text>
+    <text x="122" y="268">MLflow : runs, registre,</text><text x="122" y="284">tags quality_gate, alias</text>
+    <text x="375" y="57">ruff (lint)</text><text x="375" y="97">pytest (25 tests)</text><text x="375" y="137">dvc repro (pipeline complet)</text>
+    <text x="375" y="177">promote (gate = passed)</text><text x="375" y="217">docker build + test fumée</text>
+    <text x="375" y="268">GHCR : images api / ui</text><text x="375" y="284">taguées par SHA du commit</text>
+    <text x="632" y="60">ui — Streamlit + Folium</text><text x="632" y="114">api — FastAPI (JWT, rôles)</text><text x="632" y="130">bundle champion figé</text>
+    <text x="577" y="185">db PostgreSQL</text><text x="687" y="185">Alembic</text><text x="577" y="245">Prometheus</text><text x="687" y="245">Grafana</text>
+  </g>
+  <g stroke="#444" fill="none" marker-end="url(#a)">
+    <path d="M122 66v14"/><path d="M122 106v14"/><path d="M122 146v14"/><path d="M122 186v14"/><path d="M122 226v24"/>
+    <path d="M375 66v14"/><path d="M375 106v14"/><path d="M375 146v14"/><path d="M375 186v14"/><path d="M375 226v24"/>
+    <path d="M240 160h40"/><path d="M470 273h30q10 0 10-10v-133h17"/><path d="M632 70v25"/><path d="M590 139v26"/><path d="M632 139v86" /><path d="M627 240h10"/>
+  </g>
+  <path d="M527 117 q-260 0 -305 60" stroke="#cf222e" fill="none" stroke-dasharray="4 3" marker-end="url(#a)"/>
+  <text x="380" y="315" text-anchor="middle" fill="#cf222e" font-size="10">loyers réels (feedback) → MAE par version → réentraînement</text>
+</svg>
+<figcaption>Figure 1 — Architecture : trois zones et la boucle de retour des labels différés.</figcaption>
+</figure>
+
+<h2>4.1 Reproductibilité des données et des modèles</h2>
+<p>Le fichier <code>dvc.yaml</code> déclare cinq étapes, <code>download → validate → clean → train → evaluate</code>, avec leurs dépendances (code, configuration, données) et leurs sorties. <code>dvc repro</code> ne relance que ce qui a changé. Les métriques (<code>reports/*.json</code>) sont versionnées dans Git ; les données et les modèles ne le sont pas. Toute la configuration (graine, bornes, seuils, KPI) tient dans <code>config.json</code>, dont l'empreinte est enregistrée dans chaque run.</p>
+
+<h2>4.2 Suivi d'expériences et registre (MLflow)</h2>
+<p>Chaque candidat crée un run MLflow contenant :</p>
+<ul>
+<li>les paramètres (algorithme, graine, tailles des jeux) ;</li>
+<li>les métriques (MAE de validation, MAE de la référence, ratio) ;</li>
+<li>les tags de provenance (SHA-256 des données et de la configuration, version de Python).</li>
+</ul>
+<p>Le meilleur est enregistré dans le registre <code>LoyerLens</code> avec le bundle complet : modèle, quantile conforme, index de comparables, détecteur hors domaine et référence. L'étape <code>evaluate</code> ajoute les métriques de test et le tag <code>quality_gate</code>. La promotion est <b>explicite</b> : <code>python -m loyer.promote --version N</code> refuse toute version qui n'a pas passé le contrôle. Elle exporte le bundle dans <code>artifacts/champion.joblib</code> et déplace l'alias <code>champion</code> ; l'ancien champion devient l'alias <code>previous</code>.</p>
+
+<h2>4.3 Orchestration (Prefect)</h2>
+<p>Le flux <code>loyerlens-training</code> enchaîne les quatre tâches. Seule la validation a droit à une nouvelle tentative, pour absorber un incident d'entrée-sortie transitoire. L'entraînement n'en a pas, pour éviter de créer des versions en double. Le flux ne promeut <b>jamais</b> automatiquement : un humain décide de la mise en service. L'exécution de démonstration se termine en état <i>Completed</i> en 71 s et produit la version 3, identique à la version 2 puisque le pipeline est déterministe.</p>
+
+<h2>4.4 Intégration et livraison continues</h2>
+<p>Le workflow GitHub Actions comporte deux tâches :</p>
+<ul>
+<li><b>lint-test</b> : <code>ruff check</code> et <code>pytest</code>, sur des données synthétiques pour être rapide.</li>
+<li><b>train-build</b> : <code>dvc repro</code> complet sur les vraies données, promotion dans l'environnement CI isolé, construction des deux images, test de fumée (<code>/ready</code> puis 100 estimations), archivage des rapports. Sur <code>main</code>, les images sont publiées sur GHCR avec le <b>SHA du commit comme étiquette immuable</b>.</li>
+</ul>
+<p>Le modèle est figé dans l'image : l'API ne dépend pas de MLflow en production, et chaque image correspond exactement à une version de code et de modèle.</p>
+
+<h1>5. API, base de données, sécurité et interface</h1>
+<h2>5.1 API REST (FastAPI)</h2>
+<table>
+<tr><th>Route</th><th>Rôle requis</th><th>Fonction</th></tr>
+<tr><td><code>POST /api/v1/auth/register</code></td><td>public</td><td>Création de compte avec consentement explicite obligatoire</td></tr>
+<tr><td><code>POST /api/v1/auth/login</code></td><td>public</td><td>Renvoie un JWT HS256 valable 30 min</td></tr>
+<tr><td><code>GET / DELETE /api/v1/me</code></td><td>connecté</td><td>Profil ; suppression du compte et de toutes ses données (droit à l'effacement)</td></tr>
+<tr><td><code>POST /api/v1/estimations</code></td><td>connecté</td><td>Estimation, intervalle, fiabilité, explication, comparables ; enregistrée avec la version du modèle</td></tr>
+<tr><td><code>GET /api/v1/estimations[/{id}]</code></td><td>propriétaire (analyste : toutes)</td><td>Historique</td></tr>
+<tr><td><code>POST /api/v1/estimations/{id}/feedback</code></td><td>propriétaire</td><td>Loyer réel constaté (label différé), un seul par estimation</td></tr>
+<tr><td><code>GET /api/v1/analytics/feedback</code>, <code>/zones</code></td><td>analyste, admin</td><td>MAE en production par version, couverture des labels, erreur par zone</td></tr>
+<tr><td><code>PATCH /api/v1/users/{id}/role</code></td><td>admin</td><td>Attribution des rôles</td></tr>
+<tr><td><code>/health</code>, <code>/ready</code>, <code>/metrics</code>, <code>/docs</code></td><td>exploitation</td><td>Vivacité, disponibilité (base et modèle), métriques Prometheus, documentation OpenAPI</td></tr>
+</table>
+<p>Pydantic valide toutes les entrées et rejette les champs inconnus, les valeurs infinies, les codes d'État inexistants, les équipements hors liste et les demi-salles de bain mal formées. Toute saisie invalide renvoie une erreur <b>422</b> explicite.</p>
+
+<h2>5.2 Base de données</h2>
+<p>PostgreSQL 16 est accédé via SQLAlchemy 2. Le schéma est géré par une migration Alembic, appliquée au démarrage du conteneur (<code>alembic upgrade head</code>). Il comporte trois tables :</p>
+<ul>
+<li><code>users</code> : e-mail unique, haché argon2, rôle, date de consentement.</li>
+<li><code>estimations</code> : entrées, sortie, intervalle, fiabilité, détails, latence, <b>version du modèle</b>.</li>
+<li><code>feedback</code> : loyer réel, commentaire.</li>
+</ul>
+<p>Les clés étrangères en cascade suppriment toutes les données d'un utilisateur quand il efface son compte. Enregistrer la version du modèle avec chaque estimation permet de calculer la vraie MAE en production <i>par version</i> dès que les loyers réels arrivent.</p>
+
+<h2>5.3 Sécurité</h2>
+<ul>
+  <li><b>Mots de passe :</b> haché argon2id (lauréat de la Password Hashing Competition), 10 caractères minimum.</li>
+  <li><b>Jetons :</b> JWT signés par un secret d'au moins 32 caractères ; l'API refuse de démarrer sans lui. Expiration après 30 min, erreurs 401 génériques (« identifiants invalides ») pour ne pas révéler l'existence d'un compte.</li>
+  <li><b>Autorisation :</b> trois rôles (utilisateur, analyste, admin). Un utilisateur qui demande l'estimation d'un autre reçoit un 404, et non un 403, pour ne pas révéler qu'elle existe.</li>
+  <li><b>Secrets :</b> uniquement dans <code>.env</code> (ignoré par Git) ; Compose refuse de démarrer si une variable manque. Les ports ne sont exposés que sur 127.0.0.1.</li>
+  <li><b>Conteneur :</b> image <code>python:3.12-slim</code>, utilisateur non root (uid 10001), HEALTHCHECK.</li>
+  <li><b>Vie privée :</b> consentement explicite, droit à l'effacement, aucune donnée nominative dans les métriques.</li>
+</ul>
+
+<h2>5.4 Interface (Streamlit)</h2>
+<p>L'interface comporte cinq écrans : connexion/inscription, estimation, résultat, historique et vue analyste, cette dernière visible seulement pour les rôles analyste et admin. Le résultat affiche le loyer, l'intervalle, la référence de zone, un bandeau coloré de fiabilité avec ses raisons, le graphique des facteurs, une carte Folium des comparables et un formulaire pour saisir le loyer réel.</p>
+<div class="two">
+<figure><img src="img/ui_resultat.jpg"><figcaption>Figure 2 — Résultat : 850 pi², 2 chambres à Seattle → 1 829 $ [1 522 ; 2 198], fiable.</figcaption></figure>
+<figure><img src="img/ui_comparables.jpg"><figcaption>Figure 3 — Facteurs (SHAP en %), carte et tableau des 5 comparables, saisie du loyer réel.</figcaption></figure>
+</div>
+
+<h1>6. Évaluation et résultats</h1>
+<div class="kpi">
+  <div><b>183 $</b>MAE test<br>(référence 344 $)</div>
+  <div><b>0,53</b>ratio MAE<br>objectif ≤ 0,80</div>
+  <div><b>80,2 %</b>couverture de l'intervalle à 80 %</div>
+  <div><b>166 ms</b>latence p95<br>objectif &lt; 300 ms</div>
+</div>
+<h2>6.1 Performance globale (jeu de test, n = 12 652)</h2>
+<table>
+<tr><th>Métrique</th><th class="n">HistGradientBoosting</th><th class="n">Référence prix/pi²</th><th class="n">Gain</th></tr>
+<tr><td>MAE</td><td class="n"><b>182,8 $</b></td><td class="n">344,5 $</td><td class="n">−47 %</td></tr>
+<tr><td>Erreur absolue médiane</td><td class="n">112,1 $</td><td class="n">220,8 $</td><td class="n">−49 %</td></tr>
+<tr><td>RMSE</td><td class="n">333,1 $</td><td class="n">555,9 $</td><td class="n">−40 %</td></tr>
+<tr><td>MAPE</td><td class="n">11,8 %</td><td class="n">22,9 %</td><td class="n">−11,1 pts</td></tr>
+<tr><td>R²</td><td class="n">0,825</td><td class="n">0,513</td><td class="n">+0,31</td></tr>
+</table>
+<div class="two">
+<figure><img src="../reports/figures/pred_vs_reel.png"><figcaption>Figure 4 — Loyer estimé vs réel (échelles log).</figcaption></figure>
+<figure><img src="../reports/figures/residus.png"><figcaption>Figure 5 — Résidus log(estimé/réel) : centrés, légèrement asymétriques à gauche (sous-estimation du luxe).</figcaption></figure>
+</div>
+
+<h2>6.2 Erreur par zone (K2)</h2>
+<p>Sur les <b>37 États</b> et les <b>88 villes</b> qui comptent au moins 30 annonces de test, le modèle bat la référence partout sauf dans <b>une ville</b> : Madison (Wisconsin), avec n = 31, MAE de 445 $ contre 369 $. L'examen des pires erreurs (§ 6.5) montre qu'un seul logement explique cet écart : une annonce de 4 900 pi² et 8 chambres à 8 345 $, correctement classée <i>hors domaine</i> par le modèle et sous-estimée de 3 517 $. Sans elle, la MAE de Madison serait d'environ 342 $, donc sous la référence. Le KPI K2 est formellement <span class="ko">non atteint</span>. L'écart tient toutefois à un cas isolé que le système signale déjà ; il ne révèle pas de biais géographique. Les ratios par État vont de 0,37 à 0,78 (figure 6).</p>
+<figure><img src="../reports/figures/mae_par_etat.png" style="max-width:80%"><figcaption>Figure 6 — MAE par État (20 États les plus fournis) : modèle (bleu) et référence (gris).</figcaption></figure>
+
+<h2>6.3 Intervalle de prédiction (K3)</h2>
+<p>Sur le test, <b>80,2 %</b> des loyers réels tombent dans l'intervalle annoncé à 80 %, conformément à la théorie de la prédiction conforme. La largeur médiane est de 505 $. Sur 150 retours simulés via l'API (§ 7.3), la couverture observée est de 74,7 %. L'écart est compatible avec la variabilité d'un si petit échantillon : l'intervalle de confiance binomial à 95 % va d'environ 67 à 81 %.</p>
+
+<h2>6.4 Utilité du signalement (K4)</h2>
+<table>
+<tr><th>Niveau</th><th class="n">Effectif test</th><th class="n">Part</th><th class="n">MAE</th></tr>
+<tr><td>fiable</td><td class="n">11 259</td><td class="n">89,0 %</td><td class="n">168,4 $</td></tr>
+<tr><td>prudence</td><td class="n">1 227</td><td class="n">9,7 %</td><td class="n">265,8 $</td></tr>
+<tr><td>hors domaine</td><td class="n">166</td><td class="n">1,3 %</td><td class="n">546,2 $</td></tr>
+</table>
+<p>Les cas signalés (prudence et hors domaine) ont une MAE <b>1,78 fois</b> plus forte que les cas fiables : K4 est <span class="ok">atteint</span>. La gradation est monotone, et un cas hors domaine coûte en moyenne 3,2 fois plus qu'un cas fiable. Le signal permet donc à l'utilisateur de savoir quand se méfier.</p>
+<figure><img src="../reports/figures/mae_par_fiabilite.png" style="max-width:55%"><figcaption>Figure 7 — Erreur moyenne selon le niveau de fiabilité.</figcaption></figure>
+
+<h2>6.5 Revue des 20 pires erreurs (K6)</h2>
+<p>Le fichier <code>reports/pires_erreurs.csv</code> liste les 20 plus grandes erreurs absolues. Trois familles ressortent :</p>
+<ul>
+  <li><b>Biens de luxe sous-estimés (11 sur 20)</b>, par exemple West Hollywood (1 507 pi², 14 850 $ réels pour 5 934 $ estimés), Santa Monica, Hermosa Beach, Naples (FL), Manhattan. Les variables disponibles (surface, pièces, équipements génériques) ne captent pas le standing, la vue ou l'immeuble. Le texte de l'annonce, aujourd'hui exclu, contient probablement ce signal.</li>
+  <li><b>Saisies probablement erronées (4 sur 20)</b>, par exemple Clifton (NJ) avec 3 395 pi² et 4 chambres à 2 130 $, ou New York avec 500 pi² et 2 chambres à 5 900 $. Le modèle a ici raison contre la donnée, et 3 de ces 4 cas sont signalés.</li>
+  <li><b>Très grandes surfaces (5 sur 20)</b>, au-delà de 2 500 pi², toutes classées <i>hors domaine</i> ou <i>prudence</i>.</li>
+</ul>
+<p>Au total, 11 des 20 pires erreurs étaient signalées à l’utilisateur (5 hors domaine, 6 prudence). Les 9 restantes relèvent presque toutes du luxe côtier, que la représentation actuelle ne permet pas de voir.</p>
+
+<h2>6.6 Performance du service (K5)</h2>
+<p>Le script <code>scripts/load_test.py</code> envoie 400 requêtes séquentielles <code>POST /api/v1/estimations</code> au conteneur Docker. Chaque requête comprend l'authentification, la validation, la prédiction, SHAP, les comparables, la détection hors domaine et l'écriture PostgreSQL. Sur ce poste de développement, le résultat est : <b>p50 = 96 ms, p95 = 166 ms, p99 = 213 ms</b>, sans aucune erreur. K5 est <span class="ok">atteint</span>.</p>
+<table>
+<tr><th>KPI</th><th>Cible</th><th>Résultat</th><th>Statut</th></tr>
+<tr><td>K1 ratio MAE</td><td>≤ 0,80</td><td>0,53</td><td class="ok">atteint</td></tr>
+<tr><td>K2 zones pires que la référence</td><td>0</td><td>1 / 88 villes, 0 / 37 États</td><td class="ko">non atteint (cas isolé, analysé)</td></tr>
+<tr><td>K3 couverture 80 %</td><td>75 – 85 %</td><td>80,2 %</td><td class="ok">atteint</td></tr>
+<tr><td>K4 signalement</td><td>≥ 1,5</td><td>1,78</td><td class="ok">atteint</td></tr>
+<tr><td>K5 latence p95</td><td>&lt; 300 ms</td><td>166 ms</td><td class="ok">atteint</td></tr>
+<tr><td>K6 revue des pires erreurs</td><td>réalisée</td><td>§ 6.5</td><td class="ok">atteint</td></tr>
+</table>
+
+<h2>6.7 Tests logiciels</h2>
+<p>Les 25 tests <code>pytest</code> s'exécutent en environ 5 s sur un petit jeu synthétique, sans télécharger les données :</p>
+<ul>
+<li><b>Données :</b> variables, analyse des équipements, nettoyage, rejet par les contrats.</li>
+<li><b>Modèle :</b> découpage déterministe et disjoint, repli de la référence ville → État → pays, meilleure performance que la référence, intervalle cohérent, signalement d'un logement géant et d'une ville inconnue.</li>
+<li><b>API :</b> santé, consentement et mot de passe, e-mail en double, 401 sans jeton, six cas de 422, parcours complet avec retour et 409, isolement entre utilisateurs, rôles, effacement en cascade, métadonnées du modèle.</li>
+</ul>
+
+<h1>7. Exploitation : supervision, dérive et retour arrière</h1>
+<h2>7.1 Métriques et tableau de bord</h2>
+<p>L'API expose ses métriques au format Prometheus :</p>
+<ul>
+<li>requêtes par route et par code ;</li>
+<li>histogramme de latence des estimations ;</li>
+<li>estimations par niveau de fiabilité ;</li>
+<li>erreurs HTTP ;</li>
+<li>distribution des loyers estimés ;</li>
+<li>erreur relative sur les loyers réels reçus.</li>
+</ul>
+<p>Grafana est provisionné automatiquement (source de données et tableau « LoyerLens — service ») et couvre les quatre signaux d'or : latence, trafic, erreurs, saturation (figure 8). Trois règles d'alerte sont versionnées : p95 &gt; 300 ms, plus de 2 % de réponses 5xx, plus de 20 % d'estimations hors domaine sur une heure.</p>
+<div class="note">Incident rencontré : avec deux workers uvicorn, chaque processus tenait ses propres compteurs, et Prometheus n'en voyait qu'un à chaque collecte (551 estimations comptées au lieu de plus de 900). Nous sommes passés à un seul worker, ce que la marge de latence permet. Le mode <i>multiprocess</i> de prometheus-client est la solution pour monter en charge. Un second incident venait de la création concurrente du compte admin au démarrage (violation d'unicité) ; il est corrigé par une gestion d'<code>IntegrityError</code>.</div>
+<figure><img src="img/grafana.jpg" style="max-width:88%"><figcaption>Figure 8 — Tableau de bord Grafana pendant un test de charge.</figcaption></figure>
+
+<h2>7.2 Dérive des données</h2>
+<p><code>python -m loyer.monitor</code> compare un échantillon de référence (entraînement) aux saisies récentes. Il produit un rapport Evidently (<code>DataDriftPreset</code>) et des tests de Kolmogorov-Smirnov avec correction de Bonferroni (seuil 0,01/5). Pour la démonstration, nous avons simulé une hausse de 35 % des surfaces. La dérive est détectée sur <code>square_feet</code> (p ≈ 6·10<sup>−158</sup>) et sur elle seule : aucune fausse alerte sur les chambres, les salles de bain ou les coordonnées (p &gt; 0,3). Une dérive des entrées <i>n'est pas</i> une preuve de baisse de qualité ; elle déclenche une enquête.</p>
+
+<h2>7.3 Qualité réelle grâce aux labels différés</h2>
+<p>Le loyer réel n'est connu qu'après coup, lors de la signature du bail. L'utilisateur peut le saisir, et la route <code>/api/v1/analytics/feedback</code> calcule pour chaque version du modèle le nombre d'estimations, la couverture des labels, la MAE, la MAPE et la couverture de l'intervalle. Nous avons simulé 150 retours en estimant via l'API des annonces du jeu de test puis en renvoyant leur vrai loyer (<code>scripts/simulate_feedback.py</code>). Résultat : MAE de 190 $ en production pour la version 3, cohérente avec les 183 $ hors ligne (figure 9). C'est cet indicateur, et non la dérive, qui doit décider d'un réentraînement.</p>
+<figure><img src="img/ui_analyste.jpg" style="max-width:78%"><figcaption>Figure 9 — Vue analyste : version servie, qualité en production, erreur hors ligne par État, activité par zone.</figcaption></figure>
+
+<h2>7.4 Mise à jour et retour arrière</h2>
+<p>Une mise à jour suit toujours le même chemin : un nouveau run est enregistré dans le registre, passe le contrôle qualité, est promu explicitement, puis la CI construit une nouvelle image étiquetée par son SHA. Pour revenir en arrière, on redéploie l'image précédente (<code>API_IMAGE=ghcr.io/zeedrxx/loyerlens/api:&lt;sha&gt; docker compose up -d api</code>). Aucun réentraînement n'est nécessaire, et l'alias MLflow <code>previous</code> garde la trace de la version d'avant. Comme chaque estimation stocke la version du modèle, on peut comparer la qualité avant et après le changement.</p>
+
+<h1>8. Limites, éthique et conformité</h1>
+<ul>
+  <li><b>Représentativité.</b> Le jeu provient surtout de quelques agrégateurs américains de 2019 et sur-représente le Texas, la Californie et la Virginie. Les zones rurales et le très haut de gamme sont mal couverts, et le système le signale par les niveaux de fiabilité.</li>
+  <li><b>Non-transposabilité.</b> Les résultats ne s'appliquent ni au Maroc ni au marché actuel. Un déploiement réel exigerait des données locales et récentes, ainsi qu'une réévaluation complète.</li>
+  <li><b>Couverture marginale.</b> L'intervalle à 80 % est garanti en moyenne, pas pour chaque logement. Les biens de luxe sont plus souvent hors intervalle. Des variantes conditionnelles (régression quantile conforme, intervalles normalisés) sont une piste.</li>
+  <li><b>Explications.</b> SHAP décrit le modèle, pas la causalité du marché. « Localisation : +47 % » signifie que le modèle ajoute 46 % par rapport à sa moyenne pour ces coordonnées.</li>
+  <li><b>Équité et usage.</b> Le modèle n'utilise aucune donnée personnelle ni caractéristique protégée. La géographie peut cependant refléter des inégalités historiques. L'outil est une aide à la décision, et l'interface rappelle que l'estimation est indicative.</li>
+  <li><b>Vie privée.</b> En cohérence avec la loi marocaine 09-08 et le RGPD, le système demande un consentement explicite, conserve le minimum de données et permet de tout effacer.</li>
+  <li><b>Réutilisation du test.</b> Le test a été lu deux fois, pour régler les règles de fiabilité (§ 3.6). L'impact sur les métriques du modèle est nul, puisque celui-ci est inchangé ; il est faible sur K4, car le diagnostic a été fait sur la validation, où K4 vaut 1,86.</li>
+</ul>
+
+<h1>9. Organisation du travail</h1>
+<p>Le projet reprend l'organisation du trinôme sur son projet de Big Data (ChurnLite) :</p>
+<ul>
+<li>branches <code>main</code> et <code>dev</code> ;</li>
+<li>une branche par tâche, nommée <code>type/sN-sujet</code>, et une pull request relue par tâche, avec CI verte obligatoire ;</li>
+<li>une étiquette par semaine (<code>v0.1</code> à <code>v1.0</code>), voir <code>CONTRIBUTING.md</code>.</li>
+</ul>
+<table>
+<tr><th>Semaine</th><th>Livrable</th><th>Responsable principal</th></tr>
+<tr><td>S1 (23–27/11)</td><td>Cadrage, données, contrats Pandera, pipeline DVC — v0.1</td><td>Zayd Bentalha</td></tr>
+<tr><td>S2 (30/11–04/12)</td><td>Référence, candidats, MLflow, intervalle conforme — v0.2</td><td>Racha Kebiri</td></tr>
+<tr><td>S3 (07–11/12)</td><td>API, base, sécurité, comparables, SHAP, OOD — v0.3</td><td>Hajar Zaitouni</td></tr>
+<tr><td>S4 (14–18/12)</td><td>Interface, Docker, CI/CD, supervision — v0.9</td><td>Trinôme</td></tr>
+<tr><td>S5 (21–25/12)</td><td>Évaluation finale, rapport, soutenance — v1.0</td><td>Trinôme</td></tr>
+</table>
+
+<h1>10. Conclusion et perspectives</h1>
+<p>LoyerLens répond aux cinq questions posées :</p>
+<ul>
+<li><b>Q1.</b> Un gradient boosting sur log(loyer) divise presque par deux l'erreur de l'heuristique prix/pi² (MAE 183 $ contre 344 $). Il la bat dans 87 des 88 villes évaluables et dans tous les États.</li>
+<li><b>Q2.</b> La prédiction conforme fournit un intervalle dont la couverture réelle (80,2 %) est celle annoncée.</li>
+<li><b>Q3.</b> La combinaison de quatre signaux hors distribution isole les cas à risque : leur erreur est 1,78 fois plus forte que celle des autres.</li>
+<li><b>Q4.</b> SHAP, regroupé en facteurs et exprimé en pourcentage, et les biens comparables rendent l'estimation lisible.</li>
+<li><b>Q5.</b> La chaîne MLOps (DVC, MLflow, Prefect, CI, images immuables, Prometheus/Grafana, Evidently, labels différés) rend le système reproductible, contrôlé et observable.</li>
+</ul>
+<p>Les perspectives principales sont les suivantes :</p>
+<ol>
+<li>exploiter le texte des annonces (TF-IDF ou plongements) pour capter le standing, principale source d'erreur ;</li>
+<li>passer à des intervalles conditionnels (CQR) pour mieux couvrir le haut de gamme ;</li>
+<li>valider par blocs géographiques ou temporels pour mesurer la généralisation à des villes nouvelles ;</li>
+<li>déclencher le réentraînement à partir de la MAE sur labels différés ;</li>
+<li>transposer le système à des données marocaines ouvertes, si une source autorisée existe.</li>
+</ol>
+
+<h1>11. Références</h1>
+<ol style="font-size:10pt">
+  <li>Apartment for Rent Classified [Dataset]. UCI Machine Learning Repository, 2019. https://doi.org/10.24432/C5X623 (CC BY 4.0).</li>
+  <li>Angelopoulos, A. N., &amp; Bates, S. (2023). Conformal Prediction: A Gentle Introduction. <i>Foundations and Trends in Machine Learning</i>, 16(4), 494–591.</li>
+  <li>Lundberg, S. M., Erion, G., Chen, H., et al. (2020). From local explanations to global understanding with explainable AI for trees. <i>Nature Machine Intelligence</i>, 2, 56–67.</li>
+  <li>Liu, F. T., Ting, K. M., &amp; Zhou, Z.-H. (2008). Isolation Forest. <i>Proc. IEEE ICDM</i>, 413–422.</li>
+  <li>Ke, G., Meng, Q., Finley, T., et al. (2017). LightGBM: A Highly Efficient Gradient Boosting Decision Tree. <i>NeurIPS 30</i> (principe des histogrammes repris par <i>HistGradientBoosting</i>).</li>
+  <li>Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. <i>JMLR</i>, 12, 2825–2830.</li>
+  <li>Sculley, D., et al. (2015). Hidden Technical Debt in Machine Learning Systems. <i>NeurIPS 28</i>.</li>
+  <li>Breck, E., Cai, S., Nielsen, E., Salib, M., &amp; Sculley, D. (2017). The ML Test Score: A Rubric for ML Production Readiness. <i>IEEE Big Data</i>.</li>
+  <li>Rabanser, S., Günnemann, S., &amp; Lipton, Z. (2019). Failing Loudly: An Empirical Study of Methods for Detecting Dataset Shift. <i>NeurIPS 32</i>.</li>
+  <li>Biryukov, A., Dinu, D., &amp; Khovratovich, D. (2016). Argon2: New Generation of Memory-Hard Functions for Password Hashing. <i>IEEE EuroS&amp;P</i>.</li>
+  <li>Royaume du Maroc. Loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel (2009).</li>
+</ol>
+
+<h1>12. Annexes</h1>
+<h2>A. Reproduire les résultats</h2>
+<pre>git clone https://github.com/ZeeDrxx/loyerlens && cd loyerlens
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-lock.txt
+dvc repro                                  # ~2 min : download → validate → clean → train → evaluate
+python -m loyer.promote --version 1        # numéro donné par reports/candidate.json
+pytest -q && ruff check .
+cp .env.example .env                       # remplacer les secrets
+docker compose up -d --build               # ui :8501 · api :8000/docs · prometheus :9090 · grafana :3000
+python scripts/load_test.py --n 400        # KPI K5
+python -m loyer.monitor                    # rapport de dérive reports/drift.html</pre>
+
+<h2>B. Pile technique et versions</h2>
+<table>
+<tr><th>Domaine</th><th>Outils (versions figées dans <code>requirements-lock.txt</code>)</th></tr>
+<tr><td>Langage</td><td>Python 3.12, Poetry (métadonnées), pip</td></tr>
+<tr><td>Données</td><td>pandas 2.3.3, numpy 2.5.5, Pandera 0.36.0, DVC 3.67.1, py7zr</td></tr>
+<tr><td>Modèle</td><td>scikit-learn 1.9.1, SHAP 0.54.1, joblib 1.6.0</td></tr>
+<tr><td>MLOps</td><td>MLflow 3.18.0, Prefect 3.9.4, Evidently 0.7.23</td></tr>
+<tr><td>Service</td><td>FastAPI 0.150.0, Uvicorn 0.54.0, Pydantic 2.14.4, SQLAlchemy 2.1, Alembic 1.20, psycopg 3, PyJWT, argon2-cffi</td></tr>
+<tr><td>Interface</td><td>Streamlit 1.68, Folium 0.20 / Leaflet</td></tr>
+<tr><td>Infra</td><td>Docker (python:3.12-slim), Compose, PostgreSQL 16, Prometheus 3.2.1, Grafana 11.6.0, GitHub Actions, GHCR</td></tr>
+<tr><td>Qualité</td><td>pytest 9.2.0 (25 tests), ruff</td></tr>
+</table>
+
+<h2>C. Exemple de réponse de l'API</h2>
+<pre>POST /api/v1/estimations
+{"square_feet": 850, "bedrooms": 2, "bathrooms": 1, "latitude": 47.6062, "longitude": -122.3321,
+ "cityname": "Seattle", "state": "WA", "amenities": ["Parking", "Dishwasher"], "has_photo": "Yes", "fee": false}
+
+201 Created
+{"id": "…", "model_version": "3", "zone": "Seattle, WA", "loyer_estime": 1829.0, "intervalle_80": [1522.0, 2198.0],
+ "fiabilite": "fiable",
+ "details": {"reference_prix_m2": 2244.0, "raisons": [],
+   "explication": {"loyer_de_reference": 1408.0, "facteurs": [{"facteur": "Localisation", "effet_pct": 47.1}, …]},
+   "comparables": [{"price": 1895, "square_feet": 825, "bedrooms": 2, "distance_km": 1.14, …}, …]}}</pre>
+</body>
+</html>

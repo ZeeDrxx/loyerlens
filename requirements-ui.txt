@@ -1,0 +1,5 @@
+streamlit==1.68.0
+folium==0.20.0
+streamlit-folium==0.28.1
+requests==2.34.2
+pandas==2.3.3

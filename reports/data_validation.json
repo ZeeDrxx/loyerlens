@@ -1,0 +1,51 @@
+{
+  "rows": 99492,
+  "columns": [
+    "id",
+    "category",
+    "title",
+    "body",
+    "amenities",
+    "bathrooms",
+    "bedrooms",
+    "currency",
+    "fee",
+    "has_photo",
+    "pets_allowed",
+    "price",
+    "price_display",
+    "price_type",
+    "square_feet",
+    "address",
+    "cityname",
+    "state",
+    "latitude",
+    "longitude",
+    "source",
+    "time"
+  ],
+  "sha256": "6adeae31e5507e39feb03acf811547a5331d2329c5a24ed1b1f1455fc1835916",
+  "missing": {
+    "amenities": 16044,
+    "bathrooms": 63,
+    "bedrooms": 124,
+    "pets_allowed": 60424,
+    "price": 1,
+    "price_display": 1,
+    "address": 91549,
+    "cityname": 302,
+    "state": 302,
+    "latitude": 25,
+    "longitude": 25
+  },
+  "price_type": {
+    "Monthly": 99488,
+    "Weekly": 3,
+    "Monthly|Weekly": 1
+  },
+  "currency": {
+    "USD": 99492
+  },
+  "duplicated_ids": 84,
+  "schema": "RAW_SCHEMA ok"
+}

@@ -1,0 +1,53 @@
+name: CI — qualité, entraînement, image
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - run: python -m pip install -r requirements-lock.txt
+      - run: ruff check .
+      - run: python -m pytest -q
+  train-build:
+    needs: lint-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - run: python -m pip install -r requirements-lock.txt
+      - name: Pipeline complet (données UCI téléchargées, jamais versionnées)
+        run: dvc repro
+      - name: Promotion explicite dans cet environnement CI isolé
+        run: |
+          VERSION=$(python -c 'import json; print(json.load(open("reports/candidate.json"))["version"])')
+          python -m loyer.promote --version "$VERSION"
+      - run: docker build -t loyerlens-api:ci . && docker build -f Dockerfile.ui -t loyerlens-ui:ci .
+      - name: Test de fumée de l'image
+        run: |
+          docker run -d --name api -p 8000:8000 -e JWT_SECRET=$(python -c 'import secrets;print(secrets.token_hex(32))') \
+            -e DATABASE_URL=sqlite:////app/.state/ci.db -e DB_AUTO_CREATE=1 loyerlens-api:ci
+          for i in $(seq 1 30); do curl -fs localhost:8000/ready && break; sleep 2; done
+          python scripts/load_test.py --n 100
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation
+          path: reports/
+      - name: Publier des images immuables (SHA) sur GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REPO="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag loyerlens-api:ci "$REPO/api:${GITHUB_SHA}" && docker push "$REPO/api:${GITHUB_SHA}"
+          docker tag loyerlens-ui:ci "$REPO/ui:${GITHUB_SHA}" && docker push "$REPO/ui:${GITHUB_SHA}"

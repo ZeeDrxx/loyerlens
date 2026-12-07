@@ -1,0 +1,25 @@
+[project]
+name = "loyerlens"
+version = "1.0.0"
+description = "Estimation et comparaison de loyers immobiliers — sujet 14, SmartDev EMSI"
+requires-python = ">=3.12,<3.14"
+authors = [{name = "Zayd Bentalha"}, {name = "Racha Kebiri"}, {name = "Hajar Zaitouni"}]
+license = {text = "MIT"}
+readme = "README.md"
+
+[tool.poetry]
+package-mode = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]
+
+[tool.ruff]
+line-length = 160
+target-version = "py312"
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "E702", "I001"]

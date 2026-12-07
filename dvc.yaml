@@ -1,0 +1,34 @@
+stages:
+  download:
+    cmd: python -m loyer.download
+    deps: [loyer/download.py, config.json]
+    outs: [data/raw/apartments_100K.csv]
+  validate:
+    cmd: python -m loyer.validate
+    deps: [data/raw/apartments_100K.csv, loyer/data.py, loyer/validate.py]
+    metrics:
+      - reports/data_validation.json:
+          cache: false
+  clean:
+    cmd: python -m loyer.clean
+    deps: [data/raw/apartments_100K.csv, loyer/data.py, loyer/clean.py, config.json, reports/data_validation.json]
+    outs: [data/clean.csv]
+    metrics:
+      - reports/cleaning.json:
+          cache: false
+  train:
+    cmd: python -m loyer.train
+    deps: [data/clean.csv, loyer/data.py, loyer/model.py, loyer/train.py, config.json]
+    outs: [artifacts/candidate.joblib]
+    metrics:
+      - reports/candidate.json:
+          cache: false
+  evaluate:
+    cmd: python -m loyer.evaluate
+    deps: [data/clean.csv, artifacts/candidate.joblib, loyer/evaluate.py, reports/candidate.json]
+    metrics:
+      - reports/evaluation.json:
+          cache: false
+    plots:
+      - reports/figures:
+          cache: false

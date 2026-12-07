@@ -1,0 +1,12 @@
+.venv
+.git
+data
+mlflow.db
+mlruns
+mlartifacts
+.state
+.env
+docs
+tests
+**/__pycache__
+artifacts/candidate.joblib

@@ -1,0 +1,18 @@
+groups:
+  - name: loyerlens
+    rules:
+      - alert: LatenceP95Elevee
+        expr: histogram_quantile(0.95, sum(rate(loyer_estimation_seconds_bucket[5m])) by (le)) > 0.3
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "p95 des estimations > 300 ms (KPI du cadrage)"}
+      - alert: TauxErreurs5xx
+        expr: sum(rate(loyer_errors_total{status=~"5.."}[5m])) / sum(rate(loyer_http_requests_total[5m])) > 0.02
+        for: 5m
+        labels: {severity: critical}
+        annotations: {summary: "Plus de 2 % de réponses 5xx"}
+      - alert: PartHorsDomaineElevee
+        expr: sum(rate(loyer_estimations_total{fiabilite="hors domaine"}[1h])) / sum(rate(loyer_estimations_total[1h])) > 0.2
+        for: 30m
+        labels: {severity: warning}
+        annotations: {summary: "Plus de 20 % d'estimations hors domaine : dérive possible des saisies"}

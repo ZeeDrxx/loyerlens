@@ -1,0 +1,44 @@
+{
+  "version": "3",
+  "algorithm": "hist_gradient_boosting",
+  "test_rows": 12652,
+  "model": {
+    "mae": 182.80362622102217,
+    "medae": 112.06809869697122,
+    "rmse": 333.1458583480043,
+    "mape": 11.829438477994174,
+    "r2": 0.824926495086614
+  },
+  "baseline": {
+    "mae": 344.45750589240413,
+    "medae": 220.75291792285998,
+    "rmse": 555.8992968640873,
+    "mape": 22.940825659733314,
+    "r2": 0.512534551168847
+  },
+  "mae_ratio": 0.5307000808341314,
+  "coverage_80": 0.8020866266202972,
+  "interval_width_median": 504.78143730244483,
+  "reliability_counts": {
+    "fiable": 11259,
+    "prudence": 1227,
+    "hors domaine": 166
+  },
+  "mae_by_reliability": {
+    "fiable": 168.4,
+    "hors domaine": 546.2,
+    "prudence": 265.8
+  },
+  "flagged_mae_ratio": 1.7768759294731653,
+  "cities_evaluated": 88,
+  "cities_worse_than_reference": 1,
+  "states_evaluated": 37,
+  "states_worse_than_reference": 0,
+  "checks": {
+    "mae_vs_reference": true,
+    "aucune_ville_pire_que_reference": false,
+    "couverture_intervalle": true,
+    "signalement_utile": true
+  },
+  "quality_gate": "passed"
+}

@@ -1,0 +1,19 @@
+{
+  "seed": 42,
+  "dataset_url": "https://archive.ics.uci.edu/static/public/555/apartment+for+rent+classified.zip",
+  "dataset_member": "apartments_for_rent_classified_100K.7z",
+  "price_min": 200,
+  "price_max": 15000,
+  "sqft_min": 150,
+  "sqft_max": 6000,
+  "min_zone_rows": 30,
+  "interval_coverage": 0.80,
+  "n_comparables": 5,
+  "kpi": {
+    "max_mae_ratio_vs_baseline": 0.80,
+    "coverage_min": 0.75,
+    "coverage_max": 0.85,
+    "min_flagged_mae_ratio": 1.5,
+    "p95_latency_ms": 300
+  }
+}

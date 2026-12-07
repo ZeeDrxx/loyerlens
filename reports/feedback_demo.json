@@ -1,0 +1,20 @@
+{
+    "par_version": [
+        {
+            "model_version": "3",
+            "estimations": 550,
+            "labels": 150,
+            "couverture_labels": 0.273,
+            "mae": 190.1,
+            "mape": 12.4,
+            "couverture_intervalle": 0.747
+        }
+    ],
+    "evaluation_hors_ligne": {
+        "mae": 182.80362622102217,
+        "medae": 112.06809869697122,
+        "rmse": 333.1458583480043,
+        "mape": 11.829438477994174,
+        "r2": 0.824926495086614
+    }
+}

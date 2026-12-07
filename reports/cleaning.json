@@ -1,0 +1,14 @@
+{
+  "steps": {
+    "brut": 99492,
+    "mensuel_usd": 99488,
+    "sans_manquants_critiques": 99004,
+    "bornes_metier": 98963,
+    "sans_doublons": 84343
+  },
+  "rows": 84343,
+  "states": 51,
+  "cities": 2975,
+  "sha256": "3a22dd3ade3a4e6e49a34b0b409e1f68720318313fb1e490ebaa0383f69c56f8",
+  "price_median": 1385.0
+}

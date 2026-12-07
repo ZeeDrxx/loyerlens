@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: loyerlens
+      POSTGRES_USER: loyerlens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env}
+    volumes: ["pg-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loyerlens -d loyerlens"]
+      interval: 5s
+      retries: 10
+  api:
+    image: ${API_IMAGE:-loyerlens-api:local}
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://loyerlens:${POSTGRES_PASSWORD}@db:5432/loyerlens
+      JWT_SECRET: ${JWT_SECRET:?Définir JWT_SECRET dans .env (32 caractères min.)}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DB_AUTO_CREATE: "0"
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+  ui:
+    image: ${UI_IMAGE:-loyerlens-ui:local}
+    build: {context: ., dockerfile: Dockerfile.ui}
+    environment:
+      API_URL: http://api:8000
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on: [api]
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    command: ["--config.file=/etc/prometheus/prometheus.yml"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prom-data:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on: [api]
+  grafana:
+    image: grafana/grafana:11.6.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Définir GRAFANA_PASSWORD dans .env}
+      # Lecture seule sans connexion : port lié à 127.0.0.1 uniquement (poste de démonstration).
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [prometheus]
+volumes:
+  pg-data:
+  prom-data:
+  grafana-data:
