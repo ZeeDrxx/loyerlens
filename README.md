@@ -10,7 +10,13 @@ LoyerLens fait quatre choses :
 - il explique les facteurs de l'estimation (**SHAP**, en %) ;
 - il **signale les logements éloignés des données d'apprentissage** (fiable / prudence / hors domaine).
 
-Le rapport académique est dans [`docs/rapport.pdf`](docs/rapport.pdf).
+Documents :
+
+- rapport académique : [`docs/rapport.pdf`](docs/rapport.pdf) ;
+- affiche d'architecture (A4 paysage) : [`docs/architecture/LoyerLens_Architecture.pdf`](docs/architecture/LoyerLens_Architecture.pdf) ;
+- soutenance (20 diapositives) : [`docs/soutenance/LoyerLens_Soutenance.html`](docs/soutenance/LoyerLens_Soutenance.html), version PDF à côté.
+
+![Architecture de LoyerLens](docs/architecture/LoyerLens_Architecture.png)
 
 ## Résultats (jeu de test, 12 652 annonces jamais vues)
 

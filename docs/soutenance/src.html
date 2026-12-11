@@ -1,0 +1,449 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LoyerLens · Soutenance</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+:root{--encre:#0E0E0E;--papier:#F2F0EA;--acc:#C2502A;--accd:#8F3317;--accl:#F6E2D8;--pierre:#5A574F;--pierrec:#A8A49A;--ligne:#CFCBBF;--ok:#1A7F37;--warn:#B7791F;--ko:#C8233A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:'Space Grotesk',system-ui,sans-serif;color:var(--encre);-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.small{font-size:13px;letter-spacing:.1em}
+.acc{color:var(--acc)}.accd{color:var(--accd)}.pierre{color:var(--pierre)}.pierrec{color:var(--pierrec)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px}
+.slide{position:absolute;inset:0;width:1280px;height:720px;background:var(--papier);padding:56px 64px 0;display:none;overflow:hidden}
+.slide.on{display:block}
+.slide.dark{background:var(--encre);color:var(--papier)}
+.label{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.14em;color:var(--accd);margin-bottom:14px}
+.dark .label{color:var(--acc)}
+h2{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sub{font-size:19px;color:var(--pierre);margin-top:10px;max-width:1080px}
+.dark .sub{color:var(--pierrec)}
+.foot{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--pierre)}
+.dark .foot{color:var(--pierrec)}
+.nofoot .foot{display:none}
+.logo{display:inline-flex;align-items:center;gap:6px;font-weight:700;letter-spacing:-.02em}
+.logo .l{color:var(--acc)}
+/* couverture */
+.cover{height:100%;display:flex;flex-direction:column;justify-content:center;padding-bottom:40px;position:relative}
+.cover::after{content:"";position:absolute;right:-64px;top:-56px;width:520px;height:720px;background:radial-gradient(circle at 70% 50%,rgba(194,80,42,.18),transparent 62%)}
+.tagline{font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--acc);margin-top:18px}
+.cover-sub{font-size:26px;line-height:1.3;margin-top:34px}
+.cover-team{position:absolute;bottom:52px;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end}
+.cover-team b{font-size:17px;font-weight:500;margin-right:30px}
+/* sommaire */
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:22px 60px;margin-top:46px}
+.toc-i{display:flex;gap:22px;align-items:baseline;border-top:2px solid var(--encre);padding-top:16px}
+.toc-i .mono{font-size:30px;font-weight:700;color:var(--accd)}
+.toc-i b{display:block;font-size:24px}.toc-i span{font-size:16px;color:var(--pierre)}
+/* stats */
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:54px}
+.stat{border-top:3px solid var(--encre);padding-top:18px;font-size:18px;line-height:1.4}
+.dark .stat{border-top-color:var(--acc)}
+.stat .big{font-family:'JetBrains Mono',monospace;font-size:58px;font-weight:700;letter-spacing:-.03em;margin-bottom:10px}
+.note{margin-top:50px;font-size:21px;border-left:6px solid var(--acc);padding:6px 0 6px 18px;max-width:1080px}
+/* problématique */
+.split{display:grid;grid-template-columns:1.2fr 1fr;gap:64px;margin-top:36px}
+.question{font-size:34px;line-height:1.25;font-weight:500;margin-top:18px;letter-spacing:-.01em}
+.hl{color:var(--acc)}
+.objs .obj{display:flex;gap:18px;align-items:baseline;border-bottom:1px solid #333;padding:13px 0;font-size:18px}
+.objs .obj .mono{color:var(--acc);font-size:21px;font-weight:700;min-width:110px}
+/* grilles */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:30px}
+.cell{border-top:3px solid var(--encre);padding:14px 4px 6px}
+.cell b{display:block;font-size:22px;margin:6px 0 8px}
+.cell p{font-size:16.5px;line-height:1.42;color:#3a3833}
+.dark .cell{border-top-color:var(--acc)}.dark .cell p{color:var(--pierrec)}
+.cell .kpi{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;color:var(--accd)}
+.dark .cell .kpi{color:var(--acc)}
+/* entonnoir */
+.funnel{margin-top:30px;display:flex;flex-direction:column;gap:9px}
+.fr{display:grid;grid-template-columns:330px 1fr 120px;align-items:center;gap:18px;font-size:17px}
+.fr .bar{height:30px;background:var(--encre);border-radius:4px}
+.fr .bar.acc{background:var(--acc)}
+.fr .n{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;text-align:right}
+.fr i{font-style:normal;color:var(--pierre);font-size:14px;display:block}
+/* tableau */
+table.t{width:100%;border-collapse:collapse;margin-top:26px;font-size:17px}
+table.t th{font:700 12.5px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--pierre);text-align:left;padding:0 10px 10px 0;border-bottom:2px solid var(--encre)}
+table.t td{padding:12px 10px 12px 0;border-bottom:1px solid var(--ligne)}
+table.t td.n,table.t th.n{text-align:right;font-family:'JetBrains Mono',monospace}
+table.t tr.win td{font-weight:700;background:var(--accl)}
+.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;letter-spacing:.08em;padding:4px 9px;border-radius:4px;color:#fff}
+.t-ok{background:var(--ok)}.t-warn{background:var(--warn)}.t-ko{background:var(--ko)}.t-ink{background:var(--encre)}.t-acc{background:var(--acc)}
+/* figures */
+figure img{width:100%;display:block;border:1.4px solid var(--encre);border-radius:8px;background:#fff}
+figcaption{font-size:14.5px;color:var(--pierre);margin-top:8px}
+.res{display:grid;grid-template-columns:1.15fr 1fr;gap:34px;margin-top:24px;align-items:start}
+.kpis{display:flex;flex-direction:column}
+.k{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--ligne);padding:12px 0}
+.k:first-child{border-top:2px solid var(--encre)}
+.kv{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;min-width:150px;letter-spacing:-.02em}
+.k span:last-child{font-size:16px;line-height:1.35}
+.k i{display:block;font-style:normal;color:var(--pierre);font-size:13.5px}
+.ok{color:var(--ok)}
+/* étapes */
+.steps{display:flex;gap:0;margin-top:34px;align-items:stretch}
+.st{flex:1;background:#FBFAF6;border:1.5px solid var(--encre);border-radius:9px;padding:14px 14px;font-size:15px;line-height:1.38;position:relative}
+.st b{display:block;font-size:19px;margin-bottom:6px}
+.st .mono{font-size:12px;color:var(--accd);letter-spacing:.08em}
+.st.acc{border-color:var(--acc);box-shadow:4px 4px 0 var(--accl)}
+.arr{width:34px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--acc);flex:none}
+ul.b{list-style:none;margin-top:10px}
+ul.b li{font-size:17px;line-height:1.38;padding:7px 0 7px 20px;position:relative;border-bottom:1px solid var(--ligne)}
+ul.b li::before{content:"";position:absolute;left:0;top:1em;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.dark ul.b li{border-bottom-color:#2c2c2a}
+code{font-family:'JetBrains Mono',monospace;font-size:.86em;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:4px}
+.dark code{background:rgba(255,255,255,.1)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}
+.duo figure img{height:430px;object-fit:cover;object-position:top left}
+.box{background:#FBFAF6;border:1.5px solid var(--encre);border-radius:10px;padding:18px 20px}
+.box h3{font-size:20px;margin-bottom:6px}
+.box p{font-size:16px;line-height:1.42;color:#3a3833}
+pre{font:13.5px/1.5 'JetBrains Mono',monospace;background:var(--encre);color:var(--papier);border-radius:9px;padding:14px 16px;margin-top:12px;white-space:pre}
+pre .c{color:var(--pierrec)}pre .a{color:#F0A27F}
+.end{display:grid;grid-template-columns:1fr 1fr;gap:60px;height:100%;align-items:center;padding-bottom:60px}
+.thanks{font-size:34px;font-weight:500;margin-top:40px;line-height:1.3}
+.refs p{font-size:15px;line-height:1.4;margin-top:8px}.refs p i{color:var(--pierrec)}
+#bar{position:fixed;left:0;bottom:0;height:3px;background:var(--acc);transition:width .2s}
+#hint{position:fixed;right:14px;top:10px;transition:opacity 1s;font:12px 'JetBrains Mono',monospace;color:#777}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{background:none;overflow:visible;height:auto}
+  #stage{position:static;transform:none!important;width:1280px;height:auto}
+  .slide{position:relative;display:block!important;page-break-after:always;break-after:page}
+  #bar,#hint{display:none}
+}
+</style></head>
+<body><div id="stage">
+
+<!-- 1 · couverture -->
+<section class="slide dark nofoot">
+<div class="cover">
+  <div class="mono acc small">SOUTENANCE · DÉVELOPPEMENT ET DÉPLOIEMENT D'APPLICATIONS INTELLIGENTES</div>
+  <div style="margin-top:28px">%%LOGO_BIG%%</div>
+  <div class="tagline">estimer, comparer, expliquer un loyer</div>
+  <p class="cover-sub">Un estimateur de loyers qui donne une fourchette,<br>des biens comparables et ses raisons, et qui dit quand il doute.</p>
+  <div class="cover-team">
+    <div><b>Zayd Bentalha</b><b>Racha Kebiri</b><b>Hajar Zaitouni</b></div>
+    <div class="mono small pierrec">EMSI · 5e année · décembre 2026</div>
+  </div>
+</div></section>
+
+<!-- 2 · sommaire -->
+<section class="slide"><div class="label">PLAN</div><h2>Sommaire</h2>
+<div class="toc">
+  <div class="toc-i"><span class="mono">01</span><div><b>Introduction</b><span>contexte, problématique, objectifs</span></div></div>
+  <div class="toc-i"><span class="mono">02</span><div><b>Données</b><span>source, contrat, nettoyage, découpage</span></div></div>
+  <div class="toc-i"><span class="mono">03</span><div><b>Conception</b><span>besoins, architecture, chaîne reproductible</span></div></div>
+  <div class="toc-i"><span class="mono">04</span><div><b>Composant intelligent</b><span>modèle, intervalle, comparables, SHAP, doute</span></div></div>
+  <div class="toc-i"><span class="mono">05</span><div><b>Résultats et application</b><span>évaluation, interface, API, MLOps</span></div></div>
+  <div class="toc-i"><span class="mono">06</span><div><b>Conclusion</b><span>bilan, limites, perspectives</span></div></div>
+</div>%%FOOT%%</section>
+
+<!-- 3 · contexte -->
+<section class="slide"><div class="label">01 · INTRODUCTION · CONTEXTE</div>
+<h2>Un loyer se juge mal sans points de comparaison</h2>
+<p class="sub">Locataires et bailleurs fixent ou acceptent un prix à partir de quelques annonces vues au hasard.</p>
+<div class="stats3">
+  <div class="stat"><div class="big">1 385 $</div><div>loyer mensuel médian<br><span class="pierre">dans nos 84 343 annonces nettoyées</span></div></div>
+  <div class="stat"><div class="big">× 7,6</div><div>d'écart de prix au pied carré<br><span class="pierre">entre le 1er et le 99e centile (0,63 à 4,75 $)</span></div></div>
+  <div class="stat"><div class="big">2 975</div><div>villes couvertes<br><span class="pierre">dans 51 États, densité très inégale</span></div></div>
+</div>
+<div class="note">Un chiffre seul ne suffit pas : il faut une fourchette, des exemples proches, une explication, et un aveu de doute quand le bien sort de l'ordinaire.</div>
+%%FOOT%%</section>
+
+<!-- 4 · problématique -->
+<section class="slide dark"><div class="label">01 · INTRODUCTION · PROBLÉMATIQUE</div>
+<div class="split">
+  <div>
+    <div class="mono acc small">PROBLÉMATIQUE</div>
+    <p class="question">Comment estimer un loyer <span class="hl">mieux qu'une règle simple</span>, le justifier par des biens réels, et <span class="hl">signaler les cas où l'estimation n'est pas fiable</span>, dans une application déployable et suivie ?</p>
+  </div>
+  <div class="objs">
+    <div class="mono small pierrec" style="margin-bottom:6px">OBJECTIFS MESURABLES · JEU DE TEST</div>
+    <div class="obj"><span class="mono">≤ 0,80</span><span>MAE du modèle / MAE de la référence prix au pi²</span></div>
+    <div class="obj"><span class="mono">75–85 %</span><span>couverture de l'intervalle annoncé à 80 %</span></div>
+    <div class="obj"><span class="mono">≥ 1,5</span><span>erreur des cas signalés / erreur des cas fiables</span></div>
+    <div class="obj"><span class="mono">&lt; 300 ms</span><span>latence p95 de l'API, explication comprise</span></div>
+    <div class="obj"><span class="mono">1 cmd</span><span>pour reconstruire données, modèle et images</span></div>
+  </div>
+</div>%%FOOT%%</section>
+
+<!-- 5 · données -->
+<section class="slide"><div class="label">02 · DONNÉES · SOURCE ET NETTOYAGE</div>
+<h2>100 000 annonces publiques, 84 343 gardées</h2>
+<p class="sub">UCI <i>Apartment for Rent Classified</i> (2019, CC BY 4.0, DOI 10.24432/C5X623), validé par un contrat Pandera avant tout traitement.</p>
+<div class="funnel">
+  <div class="fr"><div>Annonces brutes<i>téléchargées par <code>dvc repro</code>, jamais dans Git</i></div><div class="bar" style="width:100%"></div><div class="n">99 492</div></div>
+  <div class="fr"><div>Loyer mensuel en USD</div><div class="bar" style="width:99.99%"></div><div class="n">99 488</div></div>
+  <div class="fr"><div>Champs critiques présents<i>prix, surface, coordonnées, État</i></div><div class="bar" style="width:99.5%"></div><div class="n">99 004</div></div>
+  <div class="fr"><div>Bornes métier<i>0,2 à 12 $ / pi², surfaces plausibles</i></div><div class="bar" style="width:99.47%"></div><div class="n">98 963</div></div>
+  <div class="fr"><div><b>Sans doublons</b><i>même bien republié plusieurs fois</i></div><div class="bar acc" style="width:84.8%"></div><div class="n">84 343</div></div>
+</div>
+<div class="grid3" style="margin-top:26px">
+  <div class="cell"><div class="kpi">60 / 15 / 10 / 15</div><p>entraînement · validation · calibration · test, graine 42</p></div>
+  <div class="cell"><div class="kpi">log(loyer)</div><p>cible ; <code>price_display</code> exclu car il recopie le loyer</p></div>
+  <div class="cell"><div class="kpi">SHA-256</div><p>empreinte des données liée à chaque modèle dans MLflow</p></div>
+</div>
+%%FOOT%%</section>
+
+<!-- 6 · besoins -->
+<section class="slide"><div class="label">03 · CONCEPTION · BESOINS</div>
+<h2>Trois profils, une même estimation</h2>
+<div class="grid3">
+  <div class="cell"><span class="tag t-ink">UTILISATEUR</span><b>Estimer un bien</b><p>Saisit adresse, surface, pièces, équipements. Reçoit loyer, fourchette à 80 %, cinq comparables sur carte, facteurs explicatifs, niveau de fiabilité. Retrouve son historique, peut tout effacer.</p></div>
+  <div class="cell"><span class="tag t-acc">ANALYSTE</span><b>Suivre la qualité</b><p>Saisit le loyer réel signé. Voit la MAE réelle par version de modèle, la couverture observée, la part de cas hors domaine et le rapport de dérive.</p></div>
+  <div class="cell"><span class="tag t-ko">ADMIN</span><b>Exploiter</b><p>Gère les comptes et les rôles. Promeut ou rétrograde un modèle dans le registre, revient à l'image précédente en cas de régression.</p></div>
+</div>
+<div class="grid3" style="margin-top:30px">
+  <div class="cell"><div class="kpi">JWT · argon2</div><p>authentification, 3 rôles, jeton de 30 min</p></div>
+  <div class="cell"><div class="kpi">loi 09-08</div><p>consentement, minimisation, droit à l'effacement</p></div>
+  <div class="cell"><div class="kpi">422</div><p>toute entrée hors plage est refusée avec un message clair</p></div>
+</div>
+%%FOOT%%</section>
+
+<!-- 7 · architecture -->
+<section class="slide"><div class="label">03 · CONCEPTION · ARCHITECTURE</div>
+<h2 style="font-size:32px">Une chaîne hors ligne, un service en ligne, une boucle de retour</h2>
+<figure style="margin-top:16px"><img src="../architecture/LoyerLens_Architecture.png" alt="architecture" style="height:590px;width:auto;margin:-6px auto 0;border:none;background:none"></figure>
+%%FOOT%%</section>
+
+<!-- 8 · pipeline -->
+<section class="slide"><div class="label">03 · CONCEPTION · CHAÎNE REPRODUCTIBLE</div>
+<h2>Du zip UCI à l'image Docker, sans étape manuelle cachée</h2>
+<div class="steps">
+  <div class="st"><span class="mono">01 DVC</span><b>download</b>zip UCI → CSV brut, hors Git</div><div class="arr">→</div>
+  <div class="st"><span class="mono">02 PANDERA</span><b>validate</b>types, plages, valeurs autorisées</div><div class="arr">→</div>
+  <div class="st"><span class="mono">03</span><b>clean</b>filtres, doublons, empreinte</div><div class="arr">→</div>
+  <div class="st acc"><span class="mono">04 MLFLOW</span><b>train</b>3 candidats + référence, choix sur validation</div><div class="arr">→</div>
+  <div class="st acc"><span class="mono">05 MLFLOW</span><b>evaluate</b>test ouvert une fois, tag <code>quality_gate</code></div>
+</div>
+<div class="grid2" style="margin-top:34px">
+  <div class="box"><h3>Promotion explicite</h3><p><code>python -m loyer.promote</code> refuse toute version dont la porte qualité n'est pas <code>passed</code>. L'alias <code>champion</code> passe à la nouvelle version, l'ancienne devient <code>previous</code>. Prefect orchestre l'entraînement mais ne promeut jamais.</p></div>
+  <div class="box"><h3>Déploiement par image</h3><p>La CI reconstruit le modèle, le fige dans l'image API, lance un test de fumée et un test de charge, puis pousse <code>api-&lt;sha&gt;</code> et <code>ui-&lt;sha&gt;</code> sur GHCR. Revenir en arrière, c'est redéployer l'image précédente.</p></div>
+</div>
+%%FOOT%%</section>
+
+<!-- 9 · modèle -->
+<section class="slide"><div class="label">04 · COMPOSANT INTELLIGENT · CHOIX DU MODÈLE</div>
+<h2>Gradient boosting : le meilleur compromis précision / explication</h2>
+<p class="sub">MAE sur la validation (12 651 annonces). La référence prend la médiane du prix au pi² de la ville (≥ 30 annonces), sinon de l'État, sinon du pays.</p>
+<table class="t">
+  <tr><th>Candidat</th><th class="n">MAE validation</th><th class="n">vs référence</th><th class="n">SHAP / ligne</th><th class="n">Bundle</th><th>Décision</th></tr>
+  <tr><td>Référence prix / pi²</td><td class="n">355 $</td><td class="n">1,00</td><td class="n">–</td><td class="n">–</td><td>plancher à battre</td></tr>
+  <tr><td>Ridge (log)</td><td class="n">356 $</td><td class="n">1,00</td><td class="n">&lt; 1 ms</td><td class="n">&lt; 1 Mo</td><td>trop rigide</td></tr>
+  <tr><td>Random Forest</td><td class="n">201 $</td><td class="n">0,56</td><td class="n">233 ms</td><td class="n">62 Mo</td><td>explication trop lente</td></tr>
+  <tr><td>HGB 2 500 arbres, 255 feuilles</td><td class="n">183 $</td><td class="n">0,51</td><td class="n">111 ms</td><td class="n">–</td><td>gain de 2 % pour 4,6× le temps</td></tr>
+  <tr class="win"><td>HistGradientBoosting · 1 500 arbres</td><td class="n">187 $</td><td class="n">0,52</td><td class="n">24 ms</td><td class="n">13 Mo</td><td>retenu</td></tr>
+</table>
+<div class="note" style="margin-top:28px">21 variables : surface, chambres, salles de bain, latitude et longitude, État, mois de l'annonce, photo, frais, animaux et huit équipements (parking, piscine, salle de sport…).</div>
+%%FOOT%%</section>
+
+<!-- 10 · intervalle + shap -->
+<section class="slide"><div class="label">04 · COMPOSANT INTELLIGENT · FOURCHETTE ET EXPLICATION</div>
+<h2>Une fourchette calibrée et des raisons lisibles</h2>
+<div class="grid2">
+  <div>
+    <div class="box"><h3>Intervalle conforme à 80 %</h3><p>Sur la calibration (8 435 annonces, jamais vues à l'entraînement), on prend le quantile 80 % des écarts absolus en log : <b>q̂ = 0,184</b>. L'intervalle vaut prédiction × e<sup>±q̂</sup>, soit <b>−17 % / +20 %</b>.</p>
+    <pre><span class="c"># loyer/model.py</span>
+lo, hi = pred * exp(<span class="a">-q</span>), pred * exp(<span class="a">q</span>)</pre></div>
+    <div class="cell" style="margin-top:22px"><div class="kpi">80,2 %</div><p>des loyers réels du test tombent dans la fourchette (largeur médiane 505 $).</p></div>
+  </div>
+  <div>
+    <div class="box"><h3>SHAP regroupé en 8 facteurs</h3><p>TreeExplainer donne une contribution par variable en log. On les regroupe en 8 facteurs (surface, équipements, localisation, chambres…) et on affiche <b>e<sup>Σφ</sup> − 1</b> en pourcentage, autour du loyer moyen du modèle (1 408 $).</p>
+    <pre><span class="c"># annonce réelle · Austin TX, 2 ch., 448 pi²</span>
+<span class="c"># estimé 1 482 $ [1 233 – 1 781] · réel 1 729 $</span>
+surface         <span class="a">−19,2 %</span>
+équipements     <span class="a">+18,8 %</span>
+saison          <span class="a"> +4,5 %</span></pre></div>
+    <div class="cell" style="margin-top:22px"><div class="kpi">24 ms</div><p>par explication : compatible avec l'objectif de latence.</p></div>
+  </div>
+</div>
+%%FOOT%%</section>
+
+<!-- 11 · comparables + doute -->
+<section class="slide"><div class="label">04 · COMPOSANT INTELLIGENT · COMPARABLES ET DOUTE</div>
+<h2>Montrer des biens réels, et dire quand on doute</h2>
+<div class="grid2">
+  <div class="box"><h3>Cinq comparables</h3><p>Un BallTree en distance haversine sort les 60 annonces les plus proches ; on les reclasse par similarité :</p>
+  <pre>score = 3·|log(s₁/s₂)| + |Δch| + 0,5·|Δsdb| + km/10</pre>
+  <p style="margin-top:10px">Les cinq meilleurs sont affichés sur la carte avec leur loyer, leur surface et leur distance.</p></div>
+  <div class="box"><h3>Trois niveaux de fiabilité</h3>
+  <ul class="b">
+    <li><span class="tag t-ko">HORS DOMAINE</span> valeur hors des plages d'entraînement (0,5–99,5 %), ou bien isolé et voisin très lointain (kNN &gt; p99)</li>
+    <li><span class="tag t-warn">PRUDENCE</span> voisinage clairsemé (kNN &gt; p90), point isolé (Isolation Forest) ou ville jamais vue</li>
+    <li><span class="tag t-ok">FIABLE</span> tout le reste</li>
+  </ul></div>
+</div>
+<div class="note" style="margin-top:28px">Règle calée sur la validation puis vérifiée une seule fois sur le test : les cas signalés y font <b>1,78 fois</b> plus d'erreur que les cas fiables.</div>
+%%FOOT%%</section>
+
+<!-- 12 · résultats -->
+<section class="slide"><div class="label">05 · RÉSULTATS · JEU DE TEST (12 652 ANNONCES)</div>
+<h2>Deux fois moins d'erreur que la règle prix au pi²</h2>
+<div class="res">
+  <figure><img src="../../reports/figures/pred_vs_reel.png" alt="prédit vs réel" style="height:440px;object-fit:contain"><figcaption>Loyer prédit contre loyer réel, échelle log.</figcaption></figure>
+  <div class="kpis">
+    <div class="k"><span class="kv">183 $</span><span>MAE du modèle<i>référence : 344 $ · ratio 0,53 <b class="ok">✓ ≤ 0,80</b></i></span></div>
+    <div class="k"><span class="kv">112 $</span><span>erreur médiane<i>référence : 221 $</i></span></div>
+    <div class="k"><span class="kv">11,8 %</span><span>MAPE<i>référence : 22,9 %</i></span></div>
+    <div class="k"><span class="kv">0,825</span><span>R²<i>référence : 0,513</i></span></div>
+    <div class="k"><span class="kv">80,2 %</span><span>couverture à 80 %<i><b class="ok">✓ 75–85 %</b></i></span></div>
+    <div class="k"><span class="kv">0 / 37</span><span>États où le modèle perd<i>villes : 1 / 88 (Madison, une seule annonce aberrante)</i></span></div>
+  </div>
+</div>
+%%FOOT%%</section>
+
+<!-- 13 · fiabilité + erreurs -->
+<section class="slide"><div class="label">05 · RÉSULTATS · LE DOUTE EST-IL UTILE ?</div>
+<h2>Les signaux de fiabilité trient bien les erreurs</h2>
+<div class="res">
+  <table class="t" style="margin-top:6px">
+    <tr><th>Niveau</th><th class="n">Annonces</th><th class="n">Part</th><th class="n">MAE</th></tr>
+    <tr><td><span class="tag t-ok">FIABLE</span></td><td class="n">11 259</td><td class="n">89 %</td><td class="n">168 $</td></tr>
+    <tr><td><span class="tag t-warn">PRUDENCE</span></td><td class="n">1 227</td><td class="n">10 %</td><td class="n">266 $</td></tr>
+    <tr><td><span class="tag t-ko">HORS DOMAINE</span></td><td class="n">166</td><td class="n">1 %</td><td class="n">546 $</td></tr>
+  </table>
+  <div>
+    <div class="box"><h3>Les 20 pires erreurs</h3><p>11 sur 20 étaient signalées (prudence ou hors domaine). Ce sont surtout des biens de luxe sur les côtes et quelques annonces mal saisies.</p></div>
+    <div class="box" style="margin-top:18px"><h3>Ce qu'on en tire</h3><p>Le signal ne sert pas à masquer l'estimation mais à la nuancer : l'interface affiche le niveau, la fourchette et un message d'avertissement en clair.</p></div>
+  </div>
+</div>
+<div class="note" style="margin-top:26px">Ratio cas signalés / cas fiables : <b>1,78</b> (objectif ≥ 1,5).</div>
+%%FOOT%%</section>
+
+<!-- 14 · interface -->
+<section class="slide"><div class="label">05 · APPLICATION · INTERFACE STREAMLIT</div>
+<h2>Un résultat lisible en un écran</h2>
+<div class="duo">
+  <figure><img src="../img/ui_resultat.jpg" alt="résultat"><figcaption>Loyer estimé, fourchette, fiabilité et facteurs explicatifs.</figcaption></figure>
+  <figure><img src="../img/ui_comparables.jpg" alt="comparables"><figcaption>Les cinq comparables, sur carte Folium et en tableau.</figcaption></figure>
+</div>
+%%FOOT%%</section>
+
+<!-- 15 · api + sécurité -->
+<section class="slide"><div class="label">05 · APPLICATION · API ET SÉCURITÉ</div>
+<h2>Une API FastAPI documentée, protégée et testée</h2>
+<div class="grid2">
+  <div>
+    <pre><span class="c"># points d'entrée principaux</span>
+POST <span class="a">/auth/register</span>   consentement obligatoire
+POST <span class="a">/auth/token</span>      JWT 30 min
+POST <span class="a">/estimations</span>     loyer + fourchette + 5 comp.
+GET  <span class="a">/estimations</span>     historique de l'utilisateur
+POST <span class="a">/feedback</span>        loyer réel  · analyste
+GET  <span class="a">/analytics/*</span>     MAE par version · analyste
+DELETE <span class="a">/me</span>            effacement en cascade
+GET  <span class="a">/health /ready /metrics</span></pre>
+  </div>
+  <ul class="b" style="margin-top:0">
+    <li>Mots de passe hachés en argon2, secrets uniquement dans <code>.env</code> (ignoré par Git)</li>
+    <li>Rôles vérifiés côté serveur : utilisateur, analyste, admin</li>
+    <li>Schémas Pydantic : surface, pièces, coordonnées hors plage → 422</li>
+    <li>Chaque estimation garde la version du modèle qui l'a produite</li>
+    <li>PostgreSQL 16, schéma versionné avec Alembic</li>
+    <li>Ports publiés sur 127.0.0.1, conteneurs non root</li>
+    <li>25 tests pytest (données, modèle, API) + ruff dans la CI</li>
+  </ul>
+</div>
+%%FOOT%%</section>
+
+<!-- 16 · mlops -->
+<section class="slide"><div class="label">05 · APPLICATION · SUPERVISION</div>
+<h2>Latence, trafic et fiabilité visibles en continu</h2>
+<div class="res">
+  <figure><img src="../img/grafana.jpg" alt="grafana" style="height:440px;object-fit:cover;object-position:top"><figcaption>Tableau de bord Grafana provisionné, alimenté par Prometheus.</figcaption></figure>
+  <div class="kpis">
+    <div class="k"><span class="kv">96 ms</span><span>latence p50<i>400 requêtes, 0 erreur</i></span></div>
+    <div class="k"><span class="kv">166 ms</span><span>latence p95<i><b class="ok">✓ &lt; 300 ms</b></i></span></div>
+    <div class="k"><span class="kv">213 ms</span><span>latence p99</span></div>
+    <div class="k"><span class="kv">3</span><span>alertes Prometheus<i>p95 &gt; 300 ms · 5xx &gt; 2 % · hors domaine &gt; 20 %</i></span></div>
+    <div class="k"><span class="kv">5</span><span>services Docker Compose<i>ui · api · db · prometheus · grafana</i></span></div>
+  </div>
+</div>
+%%FOOT%%</section>
+
+<!-- 17 · suivi production -->
+<section class="slide"><div class="label">05 · APPLICATION · QUALITÉ EN PRODUCTION</div>
+<h2>Les loyers réels jugent le modèle, pas la dérive seule</h2>
+<div class="grid2">
+  <div class="box"><h3>Boucle de retour simulée</h3><p>550 estimations, 150 loyers réels saisis par l'analyste via <code>/feedback</code>.</p>
+    <table class="t" style="margin-top:12px;font-size:16px">
+      <tr><th>Mesure</th><th class="n">Hors ligne</th><th class="n">En ligne</th></tr>
+      <tr><td>MAE</td><td class="n">183 $</td><td class="n">190 $</td></tr>
+      <tr><td>MAPE</td><td class="n">11,8 %</td><td class="n">12,4 %</td></tr>
+      <tr><td>Couverture 80 %</td><td class="n">80,2 %</td><td class="n">74,7 %</td></tr>
+    </table></div>
+  <div class="box"><h3>Dérive des saisies (Evidently)</h3><p>Test KS avec correction de Bonferroni sur chaque variable, entre l'entraînement et les saisies récentes. Démonstration : surfaces gonflées de 35 %.</p>
+    <pre>square_feet   dérive  p ≈ 6e-158
+autres        stables</pre>
+    <p style="margin-top:10px">Une dérive déclenche une vérification. On ne réentraîne que si la MAE réelle se dégrade.</p></div>
+</div>
+%%FOOT%%</section>
+
+<!-- 18 · limites -->
+<section class="slide"><div class="label">06 · CONCLUSION · LIMITES</div>
+<h2>Ce que LoyerLens ne fait pas encore</h2>
+<div class="grid3">
+  <div class="cell"><b>Données de 2019, US</b><p>Un seul instantané d'annonces américaines : pas d'effet du temps, pas de marché marocain. Les loyers affichés ne sont pas des loyers signés.</p></div>
+  <div class="cell"><b>Luxe et zones rares</b><p>L'erreur reste forte sur les biens haut de gamme côtiers et les villes peu représentées ; le signal de doute les repère mais ne les corrige pas.</p></div>
+  <div class="cell"><b>Boucle de retour simulée</b><p>Les 150 loyers réels sont simulés. La couverture en ligne (74,7 %) passe sous 75 % : à surveiller avec de vrais labels.</p></div>
+</div>
+<div class="grid3" style="margin-top:28px">
+  <div class="cell"><b>Un seul worker</b><p>Choisi pour des compteurs Prometheus justes ; la montée en charge demanderait le mode multiprocessus.</p></div>
+  <div class="cell"><b>Déploiement local</b><p>Docker Compose sur un poste ; images prêtes sur GHCR mais pas d'hébergement public.</p></div>
+  <div class="cell"><b>Intervalle global</b><p>Même largeur relative pour tous les biens ; un intervalle conditionnel serait plus juste.</p></div>
+</div>
+%%FOOT%%</section>
+
+<!-- 19 · bilan -->
+<section class="slide dark"><div class="label">06 · CONCLUSION · BILAN ET PERSPECTIVES</div>
+<h2>Les cinq objectifs sont atteints</h2>
+<div class="grid3" style="margin-top:30px">
+  <div class="cell"><div class="kpi">0,53</div><b>Précision</b><p>MAE divisée par deux face à la référence (objectif ≤ 0,80).</p></div>
+  <div class="cell"><div class="kpi">80,2 %</div><b>Fourchette honnête</b><p>Couverture conforme à ce qui est annoncé.</p></div>
+  <div class="cell"><div class="kpi">× 1,78</div><b>Doute utile</b><p>Les cas signalés sont bien ceux où l'on se trompe.</p></div>
+</div>
+<div class="grid2" style="margin-top:30px">
+  <div><div class="mono acc small">PERSPECTIVES</div>
+  <ul class="b"><li>Données marocaines (Avito, Mubawab) avec accord des sources</li><li>Intervalle conformal conditionnel (CQR ou par groupe)</li><li>Réentraînement planifié déclenché par la MAE réelle</li></ul></div>
+  <div><div class="mono acc small">CE QUE NOUS RETENONS</div>
+  <ul class="b"><li>Une référence simple rend chaque gain mesurable</li><li>Le test ouvert une seule fois garde les chiffres honnêtes</li><li>Dire « je ne sais pas » fait partie du produit</li></ul></div>
+</div>
+%%FOOT%%</section>
+
+<!-- 20 · fin -->
+<section class="slide dark nofoot">
+<div class="end">
+  <div>
+    %%LOGO_BIG%%
+    <p class="thanks">Merci de votre attention.<br><span class="pierrec" style="font-size:20px">Place à la démonstration et aux questions.</span></p>
+    <p class="mono small pierrec" style="margin-top:34px">github.com/ZeeDrxx/loyerlens · v1.0</p>
+  </div>
+  <div class="refs">
+    <div class="mono acc small">RÉFÉRENCES</div>
+    <p>UCI ML Repository, <i>Apartment for Rent Classified</i>, 2019, DOI 10.24432/C5X623, CC BY 4.0</p>
+    <p>Angelopoulos &amp; Bates, <i>A Gentle Introduction to Conformal Prediction</i>, 2021</p>
+    <p>Lundberg &amp; Lee, <i>A Unified Approach to Interpreting Model Predictions</i>, NeurIPS 2017</p>
+    <p>Ke et al., <i>LightGBM: A Highly Efficient Gradient Boosting Decision Tree</i>, NeurIPS 2017</p>
+    <p>Liu, Ting &amp; Zhou, <i>Isolation Forest</i>, ICDM 2008</p>
+    <p>Sculley et al., <i>Hidden Technical Debt in Machine Learning Systems</i>, NeurIPS 2015</p>
+  </div>
+</div></section>
+
+</div><div id="bar"></div>
+<div id="hint">← → pour naviguer · F plein écran</div><script>
+const slides=[...document.querySelectorAll('.slide')];let i=0;
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);const st=document.getElementById('stage');
+ st.style.transformOrigin='center center';st.style.transform=`translate(-50%,-50%) scale(${s})`;}
+function go(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+ document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';history.replaceState(null,'','#'+(i+1));}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(i+1)}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(i-1)}
+ else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+ else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+addEventListener('click',e=>{if(e.clientX>innerWidth/2)go(i+1);else go(i-1)});
+setTimeout(()=>document.getElementById('hint').style.opacity=0,4000);addEventListener('resize',fit);fit();go((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LoyerLens · Architecture</title>
+<!--
+  Affiche d'architecture LoyerLens, A4 paysage (1123 × 794 px CSS).
+  Boîtes en position absolue sur la même grille que la couche SVG des flèches.
+  Rendu : voir docs/architecture/README.md.
+-->
+<link rel="stylesheet" href="../assets/fonts.css">
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  :root {
+    --paper: #F2F0EA; --card: #FFFFFF; --ink: #0E0E0E; --stone: #5A574F; --stone-l: #A8A49A; --line: #CFCBBF;
+    --accent: #C2502A; --accent-d: #8F3317; --accent-l: #F6E2D8; --ok: #1A7F37; --warn: #B7791F; --ko: #C8233A;
+    --mono: "JetBrains Mono", Consolas, monospace; --sans: "Space Grotesk", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1123px; height: 794px; }
+  body { background: var(--paper); color: var(--ink); font: 10px/1.35 var(--sans); position: relative; overflow: hidden;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .abs { position: absolute; }
+  .kicker, .sec { font: 700 9.5px var(--mono); letter-spacing: .14em; color: var(--accent-d); text-transform: uppercase; }
+  h1 { font: 700 30px/1 var(--sans); letter-spacing: -.02em; }
+  .lede { font-size: 11.5px; line-height: 1.45; max-width: 1010px; }
+  .box { position: absolute; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; }
+  .box.hl { border: 1.6px solid var(--accent); box-shadow: 3px 3px 0 var(--accent-l); }
+  .box.soft { background: transparent; border: 1.3px dashed var(--stone-l); }
+  .box.inner { background: #FAF9F5; }
+  .t { font: 700 12px/1.2 var(--sans); display: flex; align-items: center; gap: 7px; }
+  .t small { display: block; font: 400 8.5px var(--mono); color: var(--stone); margin-top: 1px; }
+  .d { margin-top: 5px; }
+  .m { font: 8.5px/1.5 var(--mono); }
+  .muted { color: var(--stone); }
+  ul.m { list-style: none; margin-top: 4px; }
+  ul.m li::before { content: "▸ "; color: var(--accent); }
+  .logos { flex: none; display: inline-flex; gap: 4px; align-items: center; }
+  .logos img { width: 24px; height: 24px; object-fit: contain; display: block; }
+  img.mini { width: 13px; height: 13px; vertical-align: -2px; margin-right: 3px; object-fit: contain; }
+  .step { position: absolute; background: #FAF9F5; border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; }
+  .step b { font: 700 10.5px var(--sans); display: block; }
+  .step span { font: 8px/1.35 var(--mono); color: var(--stone); display: block; margin-top: 1px; }
+  .mod { border-top: 1px solid var(--line); padding: 3px 0 2px; }
+  .mod:first-of-type { border-top: 0; }
+  .mod b { font: 700 10.5px var(--sans); }
+  .mod span { display: block; font: 8.2px/1.4 var(--mono); color: var(--stone); }
+  .lvl { display: inline-block; font: 700 7.6px var(--mono); color: #fff; border-radius: 99px; padding: 1px 6px; margin-right: 2px; }
+  .tag { position: absolute; font: 700 8px var(--mono); color: var(--accent-d); background: var(--accent-l); border-radius: 4px; padding: 2px 6px; white-space: nowrap; }
+  .kpi { position: absolute; top: 652px; width: 138px; border-top: 2px solid var(--ink); padding-top: 6px; }
+  .kpi b { display: block; font: 700 20px/1.1 var(--mono); letter-spacing: -.02em; }
+  .kpi span { font: 8.4px/1.35 var(--mono); color: var(--stone); display: block; margin-top: 2px; }
+  footer { position: absolute; left: 36px; right: 36px; top: 760px; border-top: 1px solid var(--line); padding-top: 7px;
+           display: flex; justify-content: space-between; font: 8.6px var(--mono); color: var(--stone); }
+  svg.wires { position: absolute; inset: 0; width: 1123px; height: 794px; pointer-events: none; }
+  .wire { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+  .wire.acc { stroke: var(--accent); stroke-width: 1.7; }
+  .wire.dash { stroke-dasharray: 4 3; stroke: var(--accent-d); }
+</style>
+</head>
+<body>
+
+<!-- ======================================================== en-tête -->
+<div class="abs kicker" style="left:36px;top:30px">Architecture · application livrée (v1.0)</div>
+<div class="abs kicker" style="right:36px;top:30px">11 / 12 / 2026</div>
+<h1 class="abs" style="left:36px;top:48px">Architecture de LoyerLens</h1>
+<p class="abs lede" style="left:36px;top:86px">
+  Estimer un loyer, le situer dans un intervalle, le comparer à des biens proches et l'expliquer. Une chaîne hors ligne
+  reproductible produit un modèle contrôlé, figé dans une image Docker, servi par une API sécurisée ; les loyers réels mesurent la qualité en production.
+</p>
+<div class="abs" style="right:36px;top:50px;display:flex;align-items:center;gap:8px">
+  <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+    <circle cx="17" cy="17" r="12" fill="#fff" stroke="#0E0E0E" stroke-width="3"/>
+    <path d="M10.5 18.5 L17 12.2 L23.5 18.5 V24 H10.5 Z" fill="#C2502A"/>
+    <rect x="15.2" y="19.6" width="3.6" height="4.4" fill="#fff"/>
+    <path d="M26 26 L34.5 34.5" stroke="#0E0E0E" stroke-width="4.2" stroke-linecap="round"/>
+  </svg>
+  <span style="font:700 20px var(--sans);letter-spacing:-.02em">Loyer<span style="color:var(--accent)">Lens</span></span>
+</div>
+
+<!-- ======================================================== étiquettes de zones -->
+<div class="abs sec" style="left:36px;top:136px">01 · Source</div>
+<div class="abs sec" style="left:236px;top:136px">02 · Chaîne hors ligne</div>
+<div class="abs sec" style="left:566px;top:136px">03 · Composant intelligent</div>
+<div class="abs sec" style="left:846px;top:136px">04 · Service</div>
+
+<!-- ======================================================== 01 source -->
+<div class="box" style="left:36px;top:154px;width:170px;height:150px">
+  <div class="t"><span class="logos"><svg width="24" height="24" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#0E0E0E"/><text x="12" y="16" font-family="JetBrains Mono" font-weight="700" font-size="9" fill="#F2F0EA" text-anchor="middle">UCI</text></svg></span>
+    <div>Apartment for Rent<small>UCI ML Repository · CC BY 4.0</small></div></div>
+  <ul class="m">
+    <li>100 000 annonces US, 2019</li>
+    <li>22 colonnes, cible : price</li>
+    <li>surface, pièces, GPS…</li>
+    <li>DOI 10.24432/C5X623</li>
+    <li>hors Git : dvc repro</li>
+  </ul>
+</div>
+<div class="box soft" style="left:36px;top:322px;width:170px;height:112px">
+  <div class="t"><div>Loyers réels<small>labels différés</small></div></div>
+  <p class="d m">Saisis après signature du bail via <b>/feedback</b> ; donnent la MAE réelle <b>par version</b> du modèle.</p>
+</div>
+
+<!-- ======================================================== 02 chaîne hors ligne -->
+<div class="box soft" style="left:236px;top:154px;width:300px;height:280px"></div>
+<div class="abs t" style="left:248px;top:164px"><span class="logos"><img src="../assets/icons/si-dvc.svg" alt="dvc"></span><div>Pipeline DVC<small>dvc repro · 5 étapes · empreintes SHA-256</small></div></div>
+<div class="step" style="left:248px;top:200px;width:88px"><b>download</b><span>zip UCI → CSV</span></div>
+<div class="step" style="left:342px;top:200px;width:88px"><b><img class="mini" src="../assets/icons/pandera.png">validate</b><span>contrat brut</span></div>
+<div class="step" style="left:436px;top:200px;width:88px"><b>clean</b><span>84 343 lignes</span></div>
+<div class="step" style="left:248px;top:244px;width:135px;border-color:var(--accent)"><b><img class="mini" src="../assets/icons/scikitlearn.svg">train</b><span>3 candidats + référence<br>sur validation</span></div>
+<div class="step" style="left:389px;top:244px;width:135px;border-color:var(--accent)"><b>evaluate</b><span>test ouvert 1 fois<br>KPI → quality_gate</span></div>
+<div class="box inner" style="left:248px;top:306px;width:135px;height:118px">
+  <div class="t"><span class="logos"><img src="../assets/icons/si-mlflow.svg" alt="mlflow"></span><div>MLflow<small>suivi + registre</small></div></div>
+  <ul class="m"><li>runs + métriques</li><li>gate = passed</li><li>alias champion</li><li>alias previous</li></ul>
+</div>
+<div class="box inner" style="left:389px;top:306px;width:135px;height:118px">
+  <div class="t"><span class="logos"><img src="../assets/icons/si-prefect.svg" alt="prefect"></span><div>Prefect<small>flux d'entraînement</small></div></div>
+  <ul class="m"><li>validate → clean</li><li>→ train → evaluate</li><li>retry : validate</li><li>jamais de promotion</li></ul>
+</div>
+
+<!-- ======================================================== 03 composant intelligent -->
+<div class="box hl" style="left:566px;top:154px;width:250px;height:280px">
+  <div class="t"><span class="logos"><img src="../assets/icons/scikitlearn.svg" alt="sklearn"></span><div>Bundle champion · 13 Mo<small>joblib · figé dans l'image API</small></div></div>
+  <div style="margin-top:6px">
+    <div class="mod"><b>HistGradientBoosting</b><span>cible log(loyer) · 21 variables · 1 500 arbres</span></div>
+    <div class="mod"><b>Référence prix/pi²</b><span>médiane ville (n ≥ 30) → État → pays</span></div>
+    <div class="mod"><b>Intervalle conforme 80 %</b><span>split conformal · q̂ = 0,184 en log</span></div>
+    <div class="mod"><b><img class="mini" src="../assets/icons/shap-sq.png">Explication SHAP</b><span>TreeExplainer · 8 facteurs en %</span></div>
+    <div class="mod"><b>5 comparables</b><span>BallTree haversine + similarité</span></div>
+    <div class="mod"><b>Détection hors domaine</b><span>kNN p90/p99 · Isolation Forest · plages · ville</span>
+      <span style="margin-top:3px"><i class="lvl" style="background:var(--ok)">fiable</i><i class="lvl" style="background:var(--warn)">prudence</i><i class="lvl" style="background:var(--ko)">hors domaine</i></span></div>
+  </div>
+</div>
+
+<!-- ======================================================== 04 service -->
+<div class="box" style="left:846px;top:154px;width:241px;height:74px">
+  <div class="t"><span class="logos"><img src="../assets/icons/streamlit.svg" alt="streamlit"><img src="../assets/icons/si-leaflet.svg" alt="leaflet"></span><div>Interface Streamlit<small>:8501 · Folium / Leaflet</small></div></div>
+  <p class="d m">Estimer · Résultat · Historique · Vue analyste</p>
+</div>
+<div class="box hl" style="left:846px;top:246px;width:241px;height:104px">
+  <div class="t"><span class="logos"><img src="../assets/icons/fastapi.svg" alt="fastapi"><img src="../assets/icons/si-pydantic.svg" alt="pydantic"></span><div>API FastAPI<small>:8000 · OpenAPI /docs</small></div></div>
+  <ul class="m"><li>POST /estimations · /feedback</li><li>JWT 30 min · argon2 · 3 rôles</li><li>entrées invalides → 422</li><li>/health · /ready · /metrics</li></ul>
+</div>
+<div class="box" style="left:846px;top:368px;width:241px;height:66px">
+  <div class="t"><span class="logos"><img src="../assets/icons/postgresql.svg" alt="postgresql"><img src="../assets/icons/sqlalchemy.svg" alt="sqlalchemy"></span><div>PostgreSQL 16<small>SQLAlchemy · Alembic</small></div></div>
+  <p class="d m">users · estimations (+ version) · feedback</p>
+</div>
+
+<!-- ======================================================== 05 transverse -->
+<div class="abs sec" style="left:36px;top:470px">05 · Transverse</div>
+<div class="box" style="left:36px;top:488px;width:200px;height:122px">
+  <div class="t"><span class="logos"><img src="../assets/icons/githubactions.svg" alt="gha"></span><div>CI/CD<small>GitHub Actions · GHCR</small></div></div>
+  <p class="d m">ruff → pytest (25) → dvc repro → promote → docker build → test de fumée → images taguées par <b>SHA</b>. Retour arrière = image précédente.</p>
+</div>
+<div class="box" style="left:246px;top:488px;width:200px;height:122px">
+  <div class="t"><span class="logos"><img src="../assets/icons/prometheus.svg" alt="prometheus"><img src="../assets/icons/grafana.svg" alt="grafana"></span><div>Supervision<small>Prometheus 3.2 · Grafana 11.6</small></div></div>
+  <p class="d m">Latence p50/p95/p99, trafic, erreurs, fiabilité, loyer estimé. 3 alertes : p95 &gt; 300 ms, 5xx &gt; 2 %, hors domaine &gt; 20 %.</p>
+</div>
+<div class="box" style="left:456px;top:488px;width:200px;height:122px">
+  <div class="t"><span class="logos"><img src="../assets/icons/evidently.png" alt="evidently"></span><div>Dérive et qualité<small>Evidently 0.7 · KS Bonferroni</small></div></div>
+  <p class="d m">Rapport de dérive des saisies. La décision de réentraîner repose sur la MAE des loyers réels, pas sur la dérive seule.</p>
+</div>
+<div class="box" style="left:666px;top:488px;width:200px;height:122px">
+  <div class="t"><span class="logos"><img src="../assets/icons/si-jsonwebtokens.svg" alt="jwt"></span><div>Sécurité · loi 09-08<small>moindre privilège</small></div></div>
+  <p class="d m">Consentement explicite, droit à l'effacement (DELETE /me en cascade), secrets dans .env, ports sur 127.0.0.1, conteneurs non root.</p>
+</div>
+<div class="box" style="left:876px;top:488px;width:211px;height:122px">
+  <div class="t"><span class="logos"><img src="../assets/icons/docker.svg" alt="docker"></span><div>Plateforme locale<small>Docker Compose · 5 services</small></div></div>
+  <p class="d m">ui · api · db · prometheus · grafana, d'une seule commande. Image API : python:3.12-slim + bundle + migrations.</p>
+</div>
+
+<!-- ======================================================== flèches -->
+<svg class="wires" viewBox="0 0 1123 794" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0E0E0E"/></marker>
+    <marker id="ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C2502A"/></marker>
+    <marker id="ahD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8F3317"/></marker>
+  </defs>
+  <!-- UCI → download -->
+  <path class="wire" d="M206 214 H246" marker-end="url(#ah)"/>
+  <!-- download → validate → clean -->
+  <path class="wire" d="M336 216 H340" marker-end="url(#ah)"/>
+  <path class="wire" d="M430 216 H434" marker-end="url(#ah)"/>
+  <!-- clean → train -->
+  <path class="wire" d="M480 236 V240 H316 V242" marker-end="url(#ah)"/>
+  <!-- train → evaluate -->
+  <path class="wire" d="M383 266 H387" marker-end="url(#ah)"/>
+  <!-- evaluate → MLflow -->
+  <path class="wire" d="M456 290 V298 H316 V304" marker-end="url(#ah)"/>
+  <!-- MLflow → bundle (promotion) -->
+  <path class="wire acc" d="M536 300 H564" marker-end="url(#ahA)"/>
+  <!-- bundle → API -->
+  <path class="wire acc" d="M816 298 H844" marker-end="url(#ahA)"/>
+  <!-- UI ↔ API -->
+  <path class="wire" d="M966 228 V244" marker-end="url(#ah)"/>
+  <!-- API → DB -->
+  <path class="wire" d="M966 350 V366" marker-end="url(#ah)"/>
+  <!-- feedback loop : DB → loyers réels -->
+  <path class="wire dash" d="M846 420 Q 826 452 796 452 H 230 Q 214 452 214 430 V 408 H 208" marker-end="url(#ahD)"/>
+</svg>
+<div class="tag" style="left:526px;top:306px">promote</div>
+
+<div class="tag" style="left:820px;top:272px">image</div>
+<div class="tag" style="left:470px;top:444px">loyers réels → MAE par version → réentraînement</div>
+
+<!-- ======================================================== chiffres clés -->
+<div class="kpi" style="left:36px"><b>84 343</b><span>annonces après nettoyage<br>51 États · 2 975 villes</span></div>
+<div class="kpi" style="left:189px"><b>183 $</b><span>MAE test<br>référence : 344 $</span></div>
+<div class="kpi" style="left:342px"><b>0,53</b><span>ratio MAE / référence<br>objectif ≤ 0,80</span></div>
+<div class="kpi" style="left:495px"><b>80,2 %</b><span>couverture de<br>l'intervalle à 80 %</span></div>
+<div class="kpi" style="left:648px"><b>× 1,78</b><span>erreur des cas signalés<br>vs fiables (≥ 1,5)</span></div>
+<div class="kpi" style="left:801px"><b>166 ms</b><span>latence p95 de l'API<br>objectif &lt; 300 ms</span></div>
+<div class="kpi" style="left:954px;width:133px"><b>25</b><span>tests automatisés<br>CI verte</span></div>
+
+<footer>
+  <span>LoyerLens · estimer, comparer, expliquer un loyer · EMSI S9 · Développement et déploiement d'applications intelligentes</span>
+  <span>Zayd Bentalha · Racha Kebiri · Hajar Zaitouni · github.com/ZeeDrxx/loyerlens</span>
+</footer>
+</body>
+</html>
