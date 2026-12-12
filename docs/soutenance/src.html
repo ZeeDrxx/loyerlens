@@ -1,449 +1,923 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
 <title>LoyerLens · Soutenance</title>
-<link rel="stylesheet" href="../assets/fonts.css">
+<!--
+  Source de la soutenance. Ne pas ouvrir tel quel : lancer build.py, qui intègre polices, logos et images
+  et écrit LoyerLens_Soutenance.html (un seul fichier, fonctionne hors ligne).
+  Clavier : ← → naviguer · F plein écran · N notes · P fenêtre présentateur · M animations.
+-->
 <style>
-:root{--encre:#0E0E0E;--papier:#F2F0EA;--acc:#C2502A;--accd:#8F3317;--accl:#F6E2D8;--pierre:#5A574F;--pierrec:#A8A49A;--ligne:#CFCBBF;--ok:#1A7F37;--warn:#B7791F;--ko:#C8233A}
+/*{{FONTS}}*/
+:root{
+  --paper:#F3EEE4; --paper2:#FBF8F2; --ink:#1A1D1F; --stone:#5E5A52; --stone-l:#A39D91; --rule:#D8D0C1;
+  --brick:#B4472A; --brick-l:#F2DCCF; --slate:#2F5A86; --slate-l:#DCE6F0;
+  --ok:#2E7D4F; --warn:#C08A1E; --ko:#B8322A;
+  --sans:'Manrope',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#000;overflow:hidden}
-body{font-family:'Space Grotesk',system-ui,sans-serif;color:var(--encre);-webkit-font-smoothing:antialiased}
-.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
-.small{font-size:13px;letter-spacing:.1em}
-.acc{color:var(--acc)}.accd{color:var(--accd)}.pierre{color:var(--pierre)}.pierrec{color:var(--pierrec)}
-#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px}
-.slide{position:absolute;inset:0;width:1280px;height:720px;background:var(--papier);padding:56px 64px 0;display:none;overflow:hidden}
-.slide.on{display:block}
-.slide.dark{background:var(--encre);color:var(--papier)}
-.label{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.14em;color:var(--accd);margin-bottom:14px}
-.dark .label{color:var(--acc)}
-h2{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.sub{font-size:19px;color:var(--pierre);margin-top:10px;max-width:1080px}
-.dark .sub{color:var(--pierrec)}
-.foot{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--pierre)}
-.dark .foot{color:var(--pierrec)}
-.nofoot .foot{display:none}
-.logo{display:inline-flex;align-items:center;gap:6px;font-weight:700;letter-spacing:-.02em}
-.logo .l{color:var(--acc)}
-/* couverture */
-.cover{height:100%;display:flex;flex-direction:column;justify-content:center;padding-bottom:40px;position:relative}
-.cover::after{content:"";position:absolute;right:-64px;top:-56px;width:520px;height:720px;background:radial-gradient(circle at 70% 50%,rgba(194,80,42,.18),transparent 62%)}
-.tagline{font-family:'JetBrains Mono',monospace;font-size:20px;color:var(--acc);margin-top:18px}
-.cover-sub{font-size:26px;line-height:1.3;margin-top:34px}
-.cover-team{position:absolute;bottom:52px;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end}
-.cover-team b{font-size:17px;font-weight:500;margin-right:30px}
-/* sommaire */
-.toc{display:grid;grid-template-columns:1fr 1fr;gap:22px 60px;margin-top:46px}
-.toc-i{display:flex;gap:22px;align-items:baseline;border-top:2px solid var(--encre);padding-top:16px}
-.toc-i .mono{font-size:30px;font-weight:700;color:var(--accd)}
-.toc-i b{display:block;font-size:24px}.toc-i span{font-size:16px;color:var(--pierre)}
+em,i{font-style:normal}
+html,body{height:100%;background:#1A1D1F;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+body.idle{cursor:none}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;box-shadow:0 0 80px rgba(0,0,0,.45)}
+.slide{position:absolute;inset:0;background:var(--paper);padding:54px 72px 0;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .4s ease}
+
+/* typo */
+.label{font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--brick);margin-bottom:12px}
+h2{font:800 40px/1.12 var(--sans);letter-spacing:-.025em}
+h2 em{font-weight:800;color:var(--brick)}
+.sub{font-size:19px;color:var(--stone);margin-top:10px;font-weight:400;max-width:1040px;line-height:1.45}
+.mono{font-family:var(--mono)}
+.foot{position:absolute;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;align-items:center;font:12px var(--mono);color:var(--stone-l);letter-spacing:.06em}
+.wm{display:inline-flex;align-items:center;gap:7px;font:800 15px var(--sans);letter-spacing:-.01em;color:var(--ink)}
+.wm i{color:var(--brick)}
+.k{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--stone-l)}
+code{font:.86em var(--mono);background:#EAE3D6;padding:1px 5px;border-radius:4px}
+
+/* animations (M pour couper) */
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes draw{from{stroke-dashoffset:1600}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes growy{from{transform:scaleY(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@media (prefers-reduced-motion:no-preference){
+  body:not(.nomotion) .slide.on [data-a=up]{animation:up .9s cubic-bezier(.16,1,.3,1) both}
+  body:not(.nomotion) .slide.on [data-a=fade]{animation:fade 1.1s ease both}
+  body:not(.nomotion) .slide.on [data-a=draw]{stroke-dasharray:1600;animation:draw 1.6s cubic-bezier(.65,0,.35,1) both}
+  body:not(.nomotion) .slide.on [data-a=grow]{transform-origin:left center;animation:grow 1s cubic-bezier(.16,1,.3,1) both}
+  body:not(.nomotion) .slide.on [data-a=growy]{transform-box:fill-box;transform-origin:bottom center;animation:growy 1s cubic-bezier(.16,1,.3,1) both}
+  body:not(.nomotion) .slide.on [data-a=pop]{animation:pop .6s cubic-bezier(.16,1,.3,1) both}
+}
+
+/* 01 couverture */
+.cover-l{position:absolute;left:72px;top:0;bottom:0;width:600px;display:flex;flex-direction:column;justify-content:center}
+.kick{font:600 12.5px var(--mono);letter-spacing:.18em;color:var(--brick)}
+.logo-big{display:flex;align-items:center;gap:18px;font:800 88px/1 var(--sans);letter-spacing:-.045em;margin-top:24px}
+.logo-big i{color:var(--brick)}
+.tagline{font:15px var(--mono);color:var(--brick);margin-top:20px;letter-spacing:.02em}
+.cover-sub{font-size:23px;line-height:1.4;font-weight:400;color:var(--stone);margin-top:28px;max-width:540px}
+.cover-team{position:absolute;left:72px;right:72px;bottom:44px;display:flex;justify-content:space-between;align-items:flex-end;font:12px var(--mono);letter-spacing:.1em;color:var(--stone-l)}
+.cover-team b{font:700 17px var(--sans);color:var(--ink);letter-spacing:0;margin-right:26px}
+.glow{position:absolute;right:-160px;top:-120px;width:820px;height:900px;background:radial-gradient(circle at 55% 48%,rgba(180,71,42,.10),transparent 62%)}
+.card{position:absolute;right:84px;top:112px;width:452px;background:#fff;border:1.5px solid var(--ink);border-radius:16px;padding:22px 24px;box-shadow:8px 8px 0 var(--brick-l)}
+.card .q{font-size:15px;color:var(--stone)}
+.card .v{font:700 52px/1 var(--mono);letter-spacing:-.03em;margin-top:12px}
+.card .v small{font-size:18px;color:var(--stone);margin-left:6px;letter-spacing:0}
+.range{position:relative;height:10px;background:var(--brick-l);border-radius:5px;margin:18px 0 6px}
+.range b{position:absolute;top:-5px;width:4px;height:20px;background:var(--ink);border-radius:2px}
+.range span{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;background:var(--slate);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--slate)}
+.rl{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--stone)}
+.pill{display:inline-block;font:700 11px var(--mono);letter-spacing:.08em;color:#fff;border-radius:99px;padding:3px 10px;text-transform:uppercase}
+.p-ok{background:var(--ok)}.p-warn{background:var(--warn)}.p-ko{background:var(--ko)}.p-ink{background:var(--ink)}.p-brick{background:var(--brick)}.p-slate{background:var(--slate)}
+.fac{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+.fr{display:grid;grid-template-columns:110px 1fr 60px;align-items:center;gap:10px;font-size:14px;margin-top:7px}
+.fr .bw{position:relative;height:12px}
+.fr .bw i{position:absolute;top:0;height:12px;border-radius:3px}
+.fr .bw::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--stone-l)}
+.fr span:last-child{font:700 13px var(--mono);text-align:right}
+
+/* 02 sommaire */
+.toc{position:relative;margin-top:62px;display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.toc-line{position:absolute;left:30px;right:150px;top:30px;height:1.5px;background:var(--rule)}
+.toc-i{position:relative}
+.toc-n{width:60px;height:60px;border-radius:50%;border:1.6px solid var(--ink);display:flex;align-items:center;justify-content:center;font:500 22px var(--sans);background:var(--paper)}
+.toc-i.cur .toc-n{background:var(--brick);border-color:var(--brick);color:#fff}
+.toc-i b{display:block;font:700 20px/1.2 var(--sans);margin-top:22px}
+.toc-i p{font-size:15px;color:var(--stone);margin-top:8px;line-height:1.4}
+.toc-i span{display:block;font:12px var(--mono);color:var(--stone-l);margin-top:10px}
+.guide{position:absolute;left:72px;right:72px;bottom:78px;border-top:1px solid var(--rule);padding-top:18px}
+.guide p{font:500 25px/1.35 var(--sans);margin-top:8px;letter-spacing:-.01em}
+.guide p em{color:var(--brick);font-weight:700}
+
 /* stats */
-.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:54px}
-.stat{border-top:3px solid var(--encre);padding-top:18px;font-size:18px;line-height:1.4}
-.dark .stat{border-top-color:var(--acc)}
-.stat .big{font-family:'JetBrains Mono',monospace;font-size:58px;font-weight:700;letter-spacing:-.03em;margin-bottom:10px}
-.note{margin-top:50px;font-size:21px;border-left:6px solid var(--acc);padding:6px 0 6px 18px;max-width:1080px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:54px}
+.stat{border-top:3px solid var(--ink);padding-top:18px;font-size:16px;line-height:1.4;color:var(--stone)}
+.stat .big{font:700 60px/1 var(--mono);letter-spacing:-.04em;color:var(--ink);margin-bottom:14px}
+.stat b{color:var(--ink);font-weight:700;display:block;font-size:17.5px}
+.note{margin-top:50px;font-size:21px;line-height:1.45;border-left:6px solid var(--brick);padding:4px 0 4px 20px;max-width:1060px}
+.note em{color:var(--brick);font-weight:700}
+
 /* problématique */
-.split{display:grid;grid-template-columns:1.2fr 1fr;gap:64px;margin-top:36px}
-.question{font-size:34px;line-height:1.25;font-weight:500;margin-top:18px;letter-spacing:-.01em}
-.hl{color:var(--acc)}
-.objs .obj{display:flex;gap:18px;align-items:baseline;border-bottom:1px solid #333;padding:13px 0;font-size:18px}
-.objs .obj .mono{color:var(--acc);font-size:21px;font-weight:700;min-width:110px}
-/* grilles */
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:30px}
-.cell{border-top:3px solid var(--encre);padding:14px 4px 6px}
-.cell b{display:block;font-size:22px;margin:6px 0 8px}
-.cell p{font-size:16.5px;line-height:1.42;color:#3a3833}
-.dark .cell{border-top-color:var(--acc)}.dark .cell p{color:var(--pierrec)}
-.cell .kpi{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;color:var(--accd)}
-.dark .cell .kpi{color:var(--acc)}
-/* entonnoir */
-.funnel{margin-top:30px;display:flex;flex-direction:column;gap:9px}
-.fr{display:grid;grid-template-columns:330px 1fr 120px;align-items:center;gap:18px;font-size:17px}
-.fr .bar{height:30px;background:var(--encre);border-radius:4px}
-.fr .bar.acc{background:var(--acc)}
-.fr .n{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;text-align:right}
-.fr i{font-style:normal;color:var(--pierre);font-size:14px;display:block}
-/* tableau */
-table.t{width:100%;border-collapse:collapse;margin-top:26px;font-size:17px}
-table.t th{font:700 12.5px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--pierre);text-align:left;padding:0 10px 10px 0;border-bottom:2px solid var(--encre)}
-table.t td{padding:12px 10px 12px 0;border-bottom:1px solid var(--ligne)}
-table.t td.n,table.t th.n{text-align:right;font-family:'JetBrains Mono',monospace}
-table.t tr.win td{font-weight:700;background:var(--accl)}
-.tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:700;letter-spacing:.08em;padding:4px 9px;border-radius:4px;color:#fff}
-.t-ok{background:var(--ok)}.t-warn{background:var(--warn)}.t-ko{background:var(--ko)}.t-ink{background:var(--encre)}.t-acc{background:var(--acc)}
-/* figures */
-figure img{width:100%;display:block;border:1.4px solid var(--encre);border-radius:8px;background:#fff}
-figcaption{font-size:14.5px;color:var(--pierre);margin-top:8px}
-.res{display:grid;grid-template-columns:1.15fr 1fr;gap:34px;margin-top:24px;align-items:start}
-.kpis{display:flex;flex-direction:column}
-.k{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--ligne);padding:12px 0}
-.k:first-child{border-top:2px solid var(--encre)}
-.kv{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;min-width:150px;letter-spacing:-.02em}
-.k span:last-child{font-size:16px;line-height:1.35}
-.k i{display:block;font-style:normal;color:var(--pierre);font-size:13.5px}
-.ok{color:var(--ok)}
-/* étapes */
-.steps{display:flex;gap:0;margin-top:34px;align-items:stretch}
-.st{flex:1;background:#FBFAF6;border:1.5px solid var(--encre);border-radius:9px;padding:14px 14px;font-size:15px;line-height:1.38;position:relative}
-.st b{display:block;font-size:19px;margin-bottom:6px}
-.st .mono{font-size:12px;color:var(--accd);letter-spacing:.08em}
-.st.acc{border-color:var(--acc);box-shadow:4px 4px 0 var(--accl)}
-.arr{width:34px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--acc);flex:none}
-ul.b{list-style:none;margin-top:10px}
-ul.b li{font-size:17px;line-height:1.38;padding:7px 0 7px 20px;position:relative;border-bottom:1px solid var(--ligne)}
-ul.b li::before{content:"";position:absolute;left:0;top:1em;width:8px;height:8px;border-radius:50%;background:var(--acc)}
-.dark ul.b li{border-bottom-color:#2c2c2a}
-code{font-family:'JetBrains Mono',monospace;font-size:.86em;background:rgba(0,0,0,.06);padding:1px 5px;border-radius:4px}
-.dark code{background:rgba(255,255,255,.1)}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}
-.duo figure img{height:430px;object-fit:cover;object-position:top left}
-.box{background:#FBFAF6;border:1.5px solid var(--encre);border-radius:10px;padding:18px 20px}
-.box h3{font-size:20px;margin-bottom:6px}
-.box p{font-size:16px;line-height:1.42;color:#3a3833}
-pre{font:13.5px/1.5 'JetBrains Mono',monospace;background:var(--encre);color:var(--papier);border-radius:9px;padding:14px 16px;margin-top:12px;white-space:pre}
-pre .c{color:var(--pierrec)}pre .a{color:#F0A27F}
-.end{display:grid;grid-template-columns:1fr 1fr;gap:60px;height:100%;align-items:center;padding-bottom:60px}
-.thanks{font-size:34px;font-weight:500;margin-top:40px;line-height:1.3}
-.refs p{font-size:15px;line-height:1.4;margin-top:8px}.refs p i{color:var(--pierrec)}
-#bar{position:fixed;left:0;bottom:0;height:3px;background:var(--acc);transition:width .2s}
-#hint{position:fixed;right:14px;top:10px;transition:opacity 1s;font:12px 'JetBrains Mono',monospace;color:#777}
+.split{display:grid;grid-template-columns:1.15fr 1fr;gap:70px;margin-top:40px}
+.question{font:700 33px/1.3 var(--sans);letter-spacing:-.02em}
+.question .hl{color:var(--brick)}
+.obj{display:flex;gap:18px;align-items:baseline;border-bottom:1px solid var(--rule);padding:14px 0;font-size:17.5px}
+.obj .mono{color:var(--brick);font-size:21px;font-weight:700;min-width:118px}
+
+/* cadre */
+.cadre{display:grid;grid-template-columns:1fr 1.45fr;gap:48px;margin-top:34px}
+.kv{border-top:1px solid var(--rule);padding:13px 0;display:flex;flex-direction:column;gap:3px}
+.kv:first-child{border-top:3px solid var(--ink)}
+.kv b{font:700 19px var(--sans)}.kv span{font-size:15px;color:var(--stone);line-height:1.4}
+.org{position:relative;height:420px}
+.ob{position:absolute;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:14px 16px}
+.ob .k{color:var(--brick)}
+.ob b{display:block;font:700 18px var(--sans);margin-top:4px}
+.ob p{font-size:14px;color:var(--stone);margin-top:6px;line-height:1.4}
+.ob.top{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ob.top .k{color:#E9A58C}.ob.top p{color:#C9C3B8}
+
+/* gantt */
+.gx{font:12px var(--mono);fill:var(--stone)}
+.gl{font:600 15px var(--sans);fill:var(--ink)}
+.gs{font:12px var(--mono);fill:var(--stone)}
+.gt{font:700 12px var(--mono);fill:#fff}
+.ecarts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:6px}
+.ec{border-top:3px solid var(--brick);padding-top:12px}
+.ec b{display:block;font:700 17px var(--sans)}
+.ec p{font-size:14.5px;color:var(--stone);margin-top:6px;line-height:1.42}
+
+/* avant / après */
+.ba{margin-top:30px}
+.ba-h,.ba-r{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center}
+.ba-h{font:600 11.5px var(--mono);letter-spacing:.16em;color:var(--stone-l);padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.ba-h span:last-child{color:var(--brick)}
+.ba-r{border-bottom:1px solid var(--rule);padding:14px 0;font-size:18px}
+.ba-r .ar{font:700 18px var(--mono);color:var(--brick);text-align:center}
+.ba-r .bf{color:var(--stone)}
+.ba-r .bf small,.ba-r .af small{display:block;font-weight:400;font-size:14px;color:var(--stone);margin-top:2px}
+.ba-r .bf small{color:var(--ko)}
+.ba-r .af{font-weight:700}
+
+/* besoins */
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:34px}
+.actor{border-top:3px solid var(--ink);padding-top:14px}
+.actor .h{display:flex;align-items:center;gap:12px}
+.actor .h svg{flex:none}
+.actor .h b{font:800 22px var(--sans)}
+.actor .h small{display:block;font:12px var(--mono);color:var(--stone)}
+.bf-l{list-style:none;margin-top:14px;counter-reset:b}
+.bf-l li{counter-increment:b;display:grid;grid-template-columns:44px 1fr;gap:4px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15.5px;line-height:1.38}
+.bf-l li::before{content:"BF" counter(b);font:700 12px var(--mono);color:var(--brick);padding-top:2px}
+.bf-l.u li::before{content:"U" counter(b)}.bf-l.a li::before{content:"A" counter(b)}.bf-l.d li::before{content:"X" counter(b)}
+.cols4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:40px}
+.nf{border-top:3px solid var(--brick);padding-top:16px}
+.nf .ico{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--brick);display:flex;align-items:center;justify-content:center}
+.nf .t{font:800 21px var(--sans);margin-top:14px}
+.nf .v{font:700 26px/1.1 var(--mono);color:var(--brick);margin-top:10px;letter-spacing:-.02em}
+.nf ul{list-style:none;margin-top:12px}
+.nf li{font-size:14.5px;line-height:1.4;color:var(--stone);padding:5px 0 5px 14px;position:relative;border-bottom:1px solid var(--rule)}
+.nf li::before{content:"";position:absolute;left:0;top:.85em;width:6px;height:6px;border-radius:50%;background:var(--brick)}
+
+/* UML */
+.uml text{font-family:var(--sans)}
+.ua{font:600 14.5px var(--sans);fill:var(--ink)}
+.uc{font:500 14px var(--sans);fill:var(--ink)}
+.ut{font:800 16px var(--sans);fill:var(--ink)}
+.um{font:12.5px var(--mono);fill:var(--ink)}
+.us{font:11.5px var(--mono);fill:var(--stone)}
+.ug{font:600 11px var(--mono);fill:var(--brick);letter-spacing:.1em}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tools span{font:12.5px var(--mono);border:1px solid var(--rule);background:#fff;border-radius:20px;padding:4px 11px;color:var(--stone)}
+
+/* technologies */
+.tech{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:34px}
+.tg{border-top:3px solid var(--ink);padding-top:12px}
+.tg .k{color:var(--brick)}
+.ti{display:flex;align-items:center;gap:12px;font-size:16.5px;margin-top:13px}
+.ti img{width:28px;height:28px;object-fit:contain;flex:none}
+.ti small{display:block;font:11.5px var(--mono);color:var(--stone)}
+.ti .bx{width:28px;height:28px;border-radius:6px;background:var(--ink);color:#fff;font:700 9px var(--mono);display:flex;align-items:center;justify-content:center;flex:none}
+.envl{display:flex;gap:26px;margin-top:30px;border-top:1px solid var(--rule);padding-top:14px;font:13px var(--mono);color:var(--stone)}
+.envl b{color:var(--brick);margin-right:8px}
+
+/* architecture */
+.ab{position:absolute;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px}
+.ab .k{font-size:10.5px}
+.ab .h{display:flex;align-items:center;gap:9px;margin-top:6px}
+.ab .h img{height:26px;width:auto}
+.ab .h b{font:700 17px/1.15 var(--sans)}
+.ab .h b small{display:block;font:11px var(--mono);color:var(--stone);font-weight:400;margin-top:2px}
+.ab ul{list-style:none;margin-top:8px}
+.ab li{font-size:13.5px;line-height:1.35;color:var(--stone);padding-left:13px;position:relative;margin-top:4px}
+.ab li::before{content:"";position:absolute;left:0;top:.5em;width:6px;height:6px;border-radius:50%;background:var(--brick)}
+.ab.hl{border:2px solid var(--brick);box-shadow:6px 6px 0 var(--brick-l)}
+.ab.hl .k{color:var(--brick)}
+.ab.soft{background:transparent;border:1.5px dashed var(--stone-l)}
+.atag{position:absolute;font:600 11px var(--mono);letter-spacing:.04em;background:var(--paper);color:var(--brick);padding:2px 6px}
+.zone{position:absolute;font:600 11px var(--mono);letter-spacing:.16em;color:var(--stone-l)}
+
+/* flux composant */
+.flow{position:relative;height:250px;margin-top:30px}
+.fb{position:absolute;top:10px;width:168px;height:210px;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:14px 14px}
+.fb b{display:block;font:700 18px/1.2 var(--sans);margin-top:8px}
+.fb p{font-size:13px;color:var(--stone);margin-top:8px;line-height:1.4}
+.fb .v{font:700 15px var(--mono);color:var(--brick);margin-top:8px}
+.fb.hl{border:2px solid var(--brick);box-shadow:6px 6px 0 var(--brick-l)}
+.fb.hl .k{color:var(--brick)}
+.fb.out{background:var(--ink);border-color:var(--ink);color:#fff}
+.fb.out p{color:#C9C3B8}.fb.out .k{color:#E9A58C}
+.brace{position:absolute;top:212px;height:22px;border:1.5px solid;border-top:none;border-radius:0 0 10px 10px}
+.brace span{position:absolute;left:0;right:0;top:30px;text-align:center;font:600 11.5px var(--mono);letter-spacing:.12em}
+
+/* modèles */
+.models{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;margin-top:4px}
+.mrow{display:grid;grid-template-columns:200px 1fr 70px;align-items:center;gap:12px;padding:7px 0;font-size:15px}
+.mrow .bar{height:22px;border-radius:4px;background:#CFC8BA}
+.mrow.win .bar{background:var(--brick)}
+.mrow.win{font-weight:700}
+.mrow span:last-child{font:700 14px var(--mono);text-align:right}
+.why{font-size:15px;line-height:1.45;color:var(--stone)}
+.why b{color:var(--ink)}
+
+/* captures */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:22px}
+.shot{background:#fff;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
+.shot .bar{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--rule);background:var(--paper2)}
+.shot .bar i{width:9px;height:9px;border-radius:50%;background:#D8D0C1}
+.shot .bar span{margin-left:10px;font:11.5px var(--mono);color:var(--stone)}
+.shot img{display:block;width:100%;height:390px;object-fit:cover;object-position:top left}
+.cap{display:flex;gap:12px;align-items:baseline;margin-top:12px;font-size:15px;color:var(--stone);line-height:1.4}
+.cap b{font:700 13px var(--mono);color:var(--brick);flex:none}
+
+/* résultats */
+.res{display:grid;grid-template-columns:1.05fr 1fr;gap:46px;margin-top:24px}
+.ch text{font-family:var(--mono)}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}
+.b3{border-top:3px solid var(--ink);padding-top:10px}
+.b3 .v{font:700 30px/1 var(--mono);letter-spacing:-.03em}
+.b3 .v.ok{color:var(--ok)}
+.b3 p{font-size:13.5px;color:var(--stone);margin-top:6px;line-height:1.35}
+.rel{margin-top:6px}
+.relr{display:grid;grid-template-columns:132px 1fr 66px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.relr .bar{height:24px;border-radius:4px}
+.relr span:last-child{font:700 15px var(--mono);text-align:right}
+.relr small{display:block;font:11.5px var(--mono);color:var(--stone);margin-top:3px}
+
+/* conclusion */
+.concl{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:30px}
+.cc{border-top:3px solid var(--ink);padding-top:14px}
+.cc .k{color:var(--brick)}
+.cc ul{list-style:none;margin-top:10px}
+.cc li{font-size:15.5px;line-height:1.4;padding:8px 0 8px 18px;position:relative;border-bottom:1px solid var(--rule)}
+.cc li::before{content:"";position:absolute;left:0;top:1.05em;width:7px;height:7px;border-radius:50%;background:var(--brick)}
+.road{position:relative;height:170px;margin-top:26px}
+.rs{position:absolute;top:44px;width:330px}
+.rs .y{font:700 13px var(--mono);color:var(--brick);letter-spacing:.06em}
+.rs b{display:block;font:800 19px var(--sans);margin-top:4px}
+.rs p{font-size:14.5px;color:var(--stone);margin-top:4px;line-height:1.4}
+
+/* fin */
+.end{position:absolute;left:72px;right:72px;top:0;bottom:0;display:grid;grid-template-columns:1.15fr 1fr;gap:60px;align-items:center}
+.end h1{font:800 118px/1 var(--sans);letter-spacing:-.05em}
+.end h1 i{color:var(--brick)}
+.end .lead{font:500 25px/1.4 var(--sans);color:var(--stone);margin-top:26px;max-width:640px}
+.end .lead em{color:var(--brick);font-weight:700}
+.refs p{font-size:14.5px;line-height:1.42;margin-top:9px;color:var(--stone)}
+.refs p b{color:var(--ink);font-weight:600}
+
+/* chrome */
+#bar{position:fixed;left:0;bottom:0;height:3px;background:var(--brick);transition:width .3s;z-index:5}
+#hint{position:fixed;top:12px;left:50%;transform:translateX(-50%);font:12px var(--mono);color:#E6E0D4;background:rgba(26,29,31,.85);border:1px solid #3A3F43;border-radius:6px;padding:7px 12px;transition:opacity .8s;z-index:6;pointer-events:none}
+#hint kbd{font-family:inherit;border:1px solid #5A6066;border-radius:3px;padding:0 5px;margin:0 2px}
+#notes{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(900px,92vw);background:rgba(26,29,31,.95);color:#F3EEE4;border:1px solid #3A3F43;border-radius:10px;padding:16px 20px;font-size:17px;line-height:1.5;display:none;z-index:6}
+#notes small{display:block;font:11px var(--mono);letter-spacing:.14em;color:#E9A58C;margin-bottom:6px}
+body.notes #notes{display:block}
 @media print{
   @page{size:1280px 720px;margin:0}
   html,body{background:none;overflow:visible;height:auto}
-  #stage{position:static;transform:none!important;width:1280px;height:auto}
-  .slide{position:relative;display:block!important;page-break-after:always;break-after:page}
-  #bar,#hint{display:none}
+  #stage{position:static;transform:none!important;box-shadow:none}
+  .slide{position:relative;opacity:1;visibility:visible;width:1280px;height:720px;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #bar,#hint,#notes{display:none!important}
+  [data-a]{animation:none!important}
 }
-</style></head>
-<body><div id="stage">
+</style>
+</head>
+<body>
+<div id="stage">
 
-<!-- 1 · couverture -->
-<section class="slide dark nofoot">
-<div class="cover">
-  <div class="mono acc small">SOUTENANCE · DÉVELOPPEMENT ET DÉPLOIEMENT D'APPLICATIONS INTELLIGENTES</div>
-  <div style="margin-top:28px">%%LOGO_BIG%%</div>
-  <div class="tagline">estimer, comparer, expliquer un loyer</div>
-  <p class="cover-sub">Un estimateur de loyers qui donne une fourchette,<br>des biens comparables et ses raisons, et qui dit quand il doute.</p>
-  <div class="cover-team">
-    <div><b>Zayd Bentalha</b><b>Racha Kebiri</b><b>Hajar Zaitouni</b></div>
-    <div class="mono small pierrec">EMSI · 5e année · décembre 2026</div>
+<!-- ======================================================= 01 · couverture -->
+<section class="slide" data-title="Couverture">
+  <div class="glow"></div>
+  <div class="cover-l">
+    <div class="kick" data-a="up">SOUTENANCE · DÉVELOPPEMENT ET DÉPLOIEMENT D'APPLICATIONS INTELLIGENTES</div>
+    <div class="logo-big" data-a="up" style="animation-delay:.1s">{{MARK:84}}<span>Loyer<i>Lens</i></span></div>
+    <div class="tagline" data-a="up" style="animation-delay:.2s">estimer · comparer · expliquer un loyer</div>
+    <p class="cover-sub" data-a="up" style="animation-delay:.3s">Un estimateur de loyers qui donne une fourchette, cinq biens comparables et ses raisons, et qui dit quand il doute.</p>
   </div>
-</div></section>
-
-<!-- 2 · sommaire -->
-<section class="slide"><div class="label">PLAN</div><h2>Sommaire</h2>
-<div class="toc">
-  <div class="toc-i"><span class="mono">01</span><div><b>Introduction</b><span>contexte, problématique, objectifs</span></div></div>
-  <div class="toc-i"><span class="mono">02</span><div><b>Données</b><span>source, contrat, nettoyage, découpage</span></div></div>
-  <div class="toc-i"><span class="mono">03</span><div><b>Conception</b><span>besoins, architecture, chaîne reproductible</span></div></div>
-  <div class="toc-i"><span class="mono">04</span><div><b>Composant intelligent</b><span>modèle, intervalle, comparables, SHAP, doute</span></div></div>
-  <div class="toc-i"><span class="mono">05</span><div><b>Résultats et application</b><span>évaluation, interface, API, MLOps</span></div></div>
-  <div class="toc-i"><span class="mono">06</span><div><b>Conclusion</b><span>bilan, limites, perspectives</span></div></div>
-</div>%%FOOT%%</section>
-
-<!-- 3 · contexte -->
-<section class="slide"><div class="label">01 · INTRODUCTION · CONTEXTE</div>
-<h2>Un loyer se juge mal sans points de comparaison</h2>
-<p class="sub">Locataires et bailleurs fixent ou acceptent un prix à partir de quelques annonces vues au hasard.</p>
-<div class="stats3">
-  <div class="stat"><div class="big">1 385 $</div><div>loyer mensuel médian<br><span class="pierre">dans nos 84 343 annonces nettoyées</span></div></div>
-  <div class="stat"><div class="big">× 7,6</div><div>d'écart de prix au pied carré<br><span class="pierre">entre le 1er et le 99e centile (0,63 à 4,75 $)</span></div></div>
-  <div class="stat"><div class="big">2 975</div><div>villes couvertes<br><span class="pierre">dans 51 États, densité très inégale</span></div></div>
-</div>
-<div class="note">Un chiffre seul ne suffit pas : il faut une fourchette, des exemples proches, une explication, et un aveu de doute quand le bien sort de l'ordinaire.</div>
-%%FOOT%%</section>
-
-<!-- 4 · problématique -->
-<section class="slide dark"><div class="label">01 · INTRODUCTION · PROBLÉMATIQUE</div>
-<div class="split">
-  <div>
-    <div class="mono acc small">PROBLÉMATIQUE</div>
-    <p class="question">Comment estimer un loyer <span class="hl">mieux qu'une règle simple</span>, le justifier par des biens réels, et <span class="hl">signaler les cas où l'estimation n'est pas fiable</span>, dans une application déployable et suivie ?</p>
+  <div class="card" data-a="up" style="animation-delay:.45s">
+    <div class="k">ESTIMATION · AUSTIN, TX · 2 CH. · 448 PI²</div>
+    <div class="v">1 482 $<small>/ mois</small></div>
+    <div class="range"><b style="left:0"></b><b style="right:0"></b><span style="left:44%"></span></div>
+    <div class="rl"><span>1 233 $</span><span>fourchette à 80 %</span><span>1 781 $</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+      <span class="pill p-ok">fiable</span><span class="mono" style="font-size:12px;color:var(--stone)">loyer réel : 1 729 $</span>
+    </div>
+    <div class="fac">
+      <div class="k">POURQUOI CE MONTANT</div>
+      <div class="fr"><span>Surface</span><div class="bw"><i style="right:50%;width:19.2%;background:var(--slate)" data-a="fade"></i></div><span>−19,2 %</span></div>
+      <div class="fr"><span>Équipements</span><div class="bw"><i style="left:50%;width:18.8%;background:var(--brick)" data-a="fade"></i></div><span>+18,8 %</span></div>
+      <div class="fr"><span>Saison</span><div class="bw"><i style="left:50%;width:4.5%;background:var(--brick)" data-a="fade"></i></div><span>+4,5 %</span></div>
+      <div class="fr"><span>Chambres</span><div class="bw"><i style="left:50%;width:4.2%;background:var(--brick)" data-a="fade"></i></div><span>+4,2 %</span></div>
+    </div>
   </div>
-  <div class="objs">
-    <div class="mono small pierrec" style="margin-bottom:6px">OBJECTIFS MESURABLES · JEU DE TEST</div>
-    <div class="obj"><span class="mono">≤ 0,80</span><span>MAE du modèle / MAE de la référence prix au pi²</span></div>
-    <div class="obj"><span class="mono">75–85 %</span><span>couverture de l'intervalle annoncé à 80 %</span></div>
-    <div class="obj"><span class="mono">≥ 1,5</span><span>erreur des cas signalés / erreur des cas fiables</span></div>
-    <div class="obj"><span class="mono">&lt; 300 ms</span><span>latence p95 de l'API, explication comprise</span></div>
-    <div class="obj"><span class="mono">1 cmd</span><span>pour reconstruire données, modèle et images</span></div>
+  <div class="cover-team"><div><b>Zayd Bentalha</b><b>Racha Kebiri</b><b>Hajar Zaitouni</b></div><span>EMSI · 5<sup>e</sup> ANNÉE · DÉCEMBRE 2026</span></div>
+</section>
+
+<!-- ======================================================= 02 · sommaire -->
+<section class="slide" data-title="Sommaire">
+  <div class="label">Plan</div>
+  <h2>Six temps, <em>une question</em></h2>
+  <div class="toc">
+    <div class="toc-line"></div>
+    <div class="toc-i" data-a="up" style="animation-delay:.05s"><div class="toc-n">·</div><b>Introduction</b><p>contexte, problématique, objectifs</p><span>slides 3 – 4</span></div>
+    <div class="toc-i" data-a="up" style="animation-delay:.12s"><div class="toc-n">I</div><b>Contexte et cadrage</b><p>cadre, équipe, planning et écarts</p><span>slides 5 – 6</span></div>
+    <div class="toc-i" data-a="up" style="animation-delay:.19s"><div class="toc-n">II</div><b>Analyse des besoins</b><p>existant, besoins fonctionnels et non fonctionnels</p><span>slides 7 – 9</span></div>
+    <div class="toc-i" data-a="up" style="animation-delay:.26s"><div class="toc-n">III</div><b>Conception</b><p>cas d'utilisation, séquence, classes</p><span>slides 10 – 12</span></div>
+    <div class="toc-i cur" data-a="up" style="animation-delay:.33s"><div class="toc-n">IV</div><b>Réalisation</b><p>technologies, architecture, modèle, interfaces, résultats</p><span>slides 13 – 18</span></div>
+    <div class="toc-i" data-a="up" style="animation-delay:.4s"><div class="toc-n">·</div><b>Conclusion</b><p>bilan, limites, perspectives</p><span>slides 19 – 20</span></div>
   </div>
-</div>%%FOOT%%</section>
-
-<!-- 5 · données -->
-<section class="slide"><div class="label">02 · DONNÉES · SOURCE ET NETTOYAGE</div>
-<h2>100 000 annonces publiques, 84 343 gardées</h2>
-<p class="sub">UCI <i>Apartment for Rent Classified</i> (2019, CC BY 4.0, DOI 10.24432/C5X623), validé par un contrat Pandera avant tout traitement.</p>
-<div class="funnel">
-  <div class="fr"><div>Annonces brutes<i>téléchargées par <code>dvc repro</code>, jamais dans Git</i></div><div class="bar" style="width:100%"></div><div class="n">99 492</div></div>
-  <div class="fr"><div>Loyer mensuel en USD</div><div class="bar" style="width:99.99%"></div><div class="n">99 488</div></div>
-  <div class="fr"><div>Champs critiques présents<i>prix, surface, coordonnées, État</i></div><div class="bar" style="width:99.5%"></div><div class="n">99 004</div></div>
-  <div class="fr"><div>Bornes métier<i>0,2 à 12 $ / pi², surfaces plausibles</i></div><div class="bar" style="width:99.47%"></div><div class="n">98 963</div></div>
-  <div class="fr"><div><b>Sans doublons</b><i>même bien republié plusieurs fois</i></div><div class="bar acc" style="width:84.8%"></div><div class="n">84 343</div></div>
-</div>
-<div class="grid3" style="margin-top:26px">
-  <div class="cell"><div class="kpi">60 / 15 / 10 / 15</div><p>entraînement · validation · calibration · test, graine 42</p></div>
-  <div class="cell"><div class="kpi">log(loyer)</div><p>cible ; <code>price_display</code> exclu car il recopie le loyer</p></div>
-  <div class="cell"><div class="kpi">SHA-256</div><p>empreinte des données liée à chaque modèle dans MLflow</p></div>
-</div>
-%%FOOT%%</section>
-
-<!-- 6 · besoins -->
-<section class="slide"><div class="label">03 · CONCEPTION · BESOINS</div>
-<h2>Trois profils, une même estimation</h2>
-<div class="grid3">
-  <div class="cell"><span class="tag t-ink">UTILISATEUR</span><b>Estimer un bien</b><p>Saisit adresse, surface, pièces, équipements. Reçoit loyer, fourchette à 80 %, cinq comparables sur carte, facteurs explicatifs, niveau de fiabilité. Retrouve son historique, peut tout effacer.</p></div>
-  <div class="cell"><span class="tag t-acc">ANALYSTE</span><b>Suivre la qualité</b><p>Saisit le loyer réel signé. Voit la MAE réelle par version de modèle, la couverture observée, la part de cas hors domaine et le rapport de dérive.</p></div>
-  <div class="cell"><span class="tag t-ko">ADMIN</span><b>Exploiter</b><p>Gère les comptes et les rôles. Promeut ou rétrograde un modèle dans le registre, revient à l'image précédente en cas de régression.</p></div>
-</div>
-<div class="grid3" style="margin-top:30px">
-  <div class="cell"><div class="kpi">JWT · argon2</div><p>authentification, 3 rôles, jeton de 30 min</p></div>
-  <div class="cell"><div class="kpi">loi 09-08</div><p>consentement, minimisation, droit à l'effacement</p></div>
-  <div class="cell"><div class="kpi">422</div><p>toute entrée hors plage est refusée avec un message clair</p></div>
-</div>
-%%FOOT%%</section>
-
-<!-- 7 · architecture -->
-<section class="slide"><div class="label">03 · CONCEPTION · ARCHITECTURE</div>
-<h2 style="font-size:32px">Une chaîne hors ligne, un service en ligne, une boucle de retour</h2>
-<figure style="margin-top:16px"><img src="../architecture/LoyerLens_Architecture.png" alt="architecture" style="height:590px;width:auto;margin:-6px auto 0;border:none;background:none"></figure>
-%%FOOT%%</section>
-
-<!-- 8 · pipeline -->
-<section class="slide"><div class="label">03 · CONCEPTION · CHAÎNE REPRODUCTIBLE</div>
-<h2>Du zip UCI à l'image Docker, sans étape manuelle cachée</h2>
-<div class="steps">
-  <div class="st"><span class="mono">01 DVC</span><b>download</b>zip UCI → CSV brut, hors Git</div><div class="arr">→</div>
-  <div class="st"><span class="mono">02 PANDERA</span><b>validate</b>types, plages, valeurs autorisées</div><div class="arr">→</div>
-  <div class="st"><span class="mono">03</span><b>clean</b>filtres, doublons, empreinte</div><div class="arr">→</div>
-  <div class="st acc"><span class="mono">04 MLFLOW</span><b>train</b>3 candidats + référence, choix sur validation</div><div class="arr">→</div>
-  <div class="st acc"><span class="mono">05 MLFLOW</span><b>evaluate</b>test ouvert une fois, tag <code>quality_gate</code></div>
-</div>
-<div class="grid2" style="margin-top:34px">
-  <div class="box"><h3>Promotion explicite</h3><p><code>python -m loyer.promote</code> refuse toute version dont la porte qualité n'est pas <code>passed</code>. L'alias <code>champion</code> passe à la nouvelle version, l'ancienne devient <code>previous</code>. Prefect orchestre l'entraînement mais ne promeut jamais.</p></div>
-  <div class="box"><h3>Déploiement par image</h3><p>La CI reconstruit le modèle, le fige dans l'image API, lance un test de fumée et un test de charge, puis pousse <code>api-&lt;sha&gt;</code> et <code>ui-&lt;sha&gt;</code> sur GHCR. Revenir en arrière, c'est redéployer l'image précédente.</p></div>
-</div>
-%%FOOT%%</section>
-
-<!-- 9 · modèle -->
-<section class="slide"><div class="label">04 · COMPOSANT INTELLIGENT · CHOIX DU MODÈLE</div>
-<h2>Gradient boosting : le meilleur compromis précision / explication</h2>
-<p class="sub">MAE sur la validation (12 651 annonces). La référence prend la médiane du prix au pi² de la ville (≥ 30 annonces), sinon de l'État, sinon du pays.</p>
-<table class="t">
-  <tr><th>Candidat</th><th class="n">MAE validation</th><th class="n">vs référence</th><th class="n">SHAP / ligne</th><th class="n">Bundle</th><th>Décision</th></tr>
-  <tr><td>Référence prix / pi²</td><td class="n">355 $</td><td class="n">1,00</td><td class="n">–</td><td class="n">–</td><td>plancher à battre</td></tr>
-  <tr><td>Ridge (log)</td><td class="n">356 $</td><td class="n">1,00</td><td class="n">&lt; 1 ms</td><td class="n">&lt; 1 Mo</td><td>trop rigide</td></tr>
-  <tr><td>Random Forest</td><td class="n">201 $</td><td class="n">0,56</td><td class="n">233 ms</td><td class="n">62 Mo</td><td>explication trop lente</td></tr>
-  <tr><td>HGB 2 500 arbres, 255 feuilles</td><td class="n">183 $</td><td class="n">0,51</td><td class="n">111 ms</td><td class="n">–</td><td>gain de 2 % pour 4,6× le temps</td></tr>
-  <tr class="win"><td>HistGradientBoosting · 1 500 arbres</td><td class="n">187 $</td><td class="n">0,52</td><td class="n">24 ms</td><td class="n">13 Mo</td><td>retenu</td></tr>
-</table>
-<div class="note" style="margin-top:28px">21 variables : surface, chambres, salles de bain, latitude et longitude, État, mois de l'annonce, photo, frais, animaux et huit équipements (parking, piscine, salle de sport…).</div>
-%%FOOT%%</section>
-
-<!-- 10 · intervalle + shap -->
-<section class="slide"><div class="label">04 · COMPOSANT INTELLIGENT · FOURCHETTE ET EXPLICATION</div>
-<h2>Une fourchette calibrée et des raisons lisibles</h2>
-<div class="grid2">
-  <div>
-    <div class="box"><h3>Intervalle conforme à 80 %</h3><p>Sur la calibration (8 435 annonces, jamais vues à l'entraînement), on prend le quantile 80 % des écarts absolus en log : <b>q̂ = 0,184</b>. L'intervalle vaut prédiction × e<sup>±q̂</sup>, soit <b>−17 % / +20 %</b>.</p>
-    <pre><span class="c"># loyer/model.py</span>
-lo, hi = pred * exp(<span class="a">-q</span>), pred * exp(<span class="a">q</span>)</pre></div>
-    <div class="cell" style="margin-top:22px"><div class="kpi">80,2 %</div><p>des loyers réels du test tombent dans la fourchette (largeur médiane 505 $).</p></div>
+  <div class="guide" data-a="fade" style="animation-delay:.6s">
+    <div class="k">LA QUESTION QUI GUIDE LE PROJET</div>
+    <p>Comment estimer un loyer <em>mieux qu'une règle simple</em>, le justifier, et dire quand l'estimation n'est pas fiable ?</p>
   </div>
-  <div>
-    <div class="box"><h3>SHAP regroupé en 8 facteurs</h3><p>TreeExplainer donne une contribution par variable en log. On les regroupe en 8 facteurs (surface, équipements, localisation, chambres…) et on affiche <b>e<sup>Σφ</sup> − 1</b> en pourcentage, autour du loyer moyen du modèle (1 408 $).</p>
-    <pre><span class="c"># annonce réelle · Austin TX, 2 ch., 448 pi²</span>
-<span class="c"># estimé 1 482 $ [1 233 – 1 781] · réel 1 729 $</span>
-surface         <span class="a">−19,2 %</span>
-équipements     <span class="a">+18,8 %</span>
-saison          <span class="a"> +4,5 %</span></pre></div>
-    <div class="cell" style="margin-top:22px"><div class="kpi">24 ms</div><p>par explication : compatible avec l'objectif de latence.</p></div>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 03 · contexte -->
+<section class="slide" data-title="Introduction · contexte">
+  <div class="label">Introduction · Contexte</div>
+  <h2>Un loyer se juge mal <em>sans points de comparaison</em></h2>
+  <p class="sub">Locataires et bailleurs fixent ou acceptent un prix à partir de quelques annonces vues au hasard, et le marché est très inégal d'une ville à l'autre.</p>
+  <div class="stats">
+    <div class="stat" data-a="up" style="animation-delay:.1s"><div class="big">84 343</div><b>annonces exploitables</b>sur 99 492 annonces publiques américaines (2019)</div>
+    <div class="stat" data-a="up" style="animation-delay:.2s"><div class="big">1 385 $</div><b>loyer médian</b>par mois, pour une surface médiane de 903 pi²</div>
+    <div class="stat" data-a="up" style="animation-delay:.3s"><div class="big">× 7,6</div><b>d'écart de prix au pi²</b>entre le 1<sup>er</sup> et le 99<sup>e</sup> centile (0,63 à 4,75 $)</div>
+    <div class="stat" data-a="up" style="animation-delay:.4s"><div class="big">2 975</div><b>villes</b>dans 51 États, de quelques annonces à plusieurs milliers</div>
   </div>
-</div>
-%%FOOT%%</section>
+  <div class="note" data-a="fade" style="animation-delay:.6s">Un chiffre seul ne suffit pas : il faut <em>une fourchette</em>, <em>des exemples proches</em>, <em>une explication</em>, et un aveu de doute quand le bien sort de l'ordinaire.</div>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
 
-<!-- 11 · comparables + doute -->
-<section class="slide"><div class="label">04 · COMPOSANT INTELLIGENT · COMPARABLES ET DOUTE</div>
-<h2>Montrer des biens réels, et dire quand on doute</h2>
-<div class="grid2">
-  <div class="box"><h3>Cinq comparables</h3><p>Un BallTree en distance haversine sort les 60 annonces les plus proches ; on les reclasse par similarité :</p>
-  <pre>score = 3·|log(s₁/s₂)| + |Δch| + 0,5·|Δsdb| + km/10</pre>
-  <p style="margin-top:10px">Les cinq meilleurs sont affichés sur la carte avec leur loyer, leur surface et leur distance.</p></div>
-  <div class="box"><h3>Trois niveaux de fiabilité</h3>
-  <ul class="b">
-    <li><span class="tag t-ko">HORS DOMAINE</span> valeur hors des plages d'entraînement (0,5–99,5 %), ou bien isolé et voisin très lointain (kNN &gt; p99)</li>
-    <li><span class="tag t-warn">PRUDENCE</span> voisinage clairsemé (kNN &gt; p90), point isolé (Isolation Forest) ou ville jamais vue</li>
-    <li><span class="tag t-ok">FIABLE</span> tout le reste</li>
-  </ul></div>
-</div>
-<div class="note" style="margin-top:28px">Règle calée sur la validation puis vérifiée une seule fois sur le test : les cas signalés y font <b>1,78 fois</b> plus d'erreur que les cas fiables.</div>
-%%FOOT%%</section>
-
-<!-- 12 · résultats -->
-<section class="slide"><div class="label">05 · RÉSULTATS · JEU DE TEST (12 652 ANNONCES)</div>
-<h2>Deux fois moins d'erreur que la règle prix au pi²</h2>
-<div class="res">
-  <figure><img src="../../reports/figures/pred_vs_reel.png" alt="prédit vs réel" style="height:440px;object-fit:contain"><figcaption>Loyer prédit contre loyer réel, échelle log.</figcaption></figure>
-  <div class="kpis">
-    <div class="k"><span class="kv">183 $</span><span>MAE du modèle<i>référence : 344 $ · ratio 0,53 <b class="ok">✓ ≤ 0,80</b></i></span></div>
-    <div class="k"><span class="kv">112 $</span><span>erreur médiane<i>référence : 221 $</i></span></div>
-    <div class="k"><span class="kv">11,8 %</span><span>MAPE<i>référence : 22,9 %</i></span></div>
-    <div class="k"><span class="kv">0,825</span><span>R²<i>référence : 0,513</i></span></div>
-    <div class="k"><span class="kv">80,2 %</span><span>couverture à 80 %<i><b class="ok">✓ 75–85 %</b></i></span></div>
-    <div class="k"><span class="kv">0 / 37</span><span>États où le modèle perd<i>villes : 1 / 88 (Madison, une seule annonce aberrante)</i></span></div>
+<!-- ======================================================= 04 · problématique -->
+<section class="slide" data-title="Introduction · problématique">
+  <div class="label">Introduction · Problématique et objectifs</div>
+  <div class="split">
+    <div data-a="up">
+      <div class="k" style="color:var(--brick)">PROBLÉMATIQUE</div>
+      <p class="question" style="margin-top:16px">Comment estimer un loyer <span class="hl">mieux qu'une règle prix au pied carré</span>, le justifier par des biens réels, et <span class="hl">signaler les estimations peu fiables</span>, dans une application déployée et suivie ?</p>
+    </div>
+    <div data-a="up" style="animation-delay:.2s">
+      <div class="k" style="margin-bottom:4px">OBJECTIFS MESURABLES · SUR LE JEU DE TEST</div>
+      <div class="obj"><span class="mono">≤ 0,80</span><span>MAE du modèle / MAE de la référence prix au pi²</span></div>
+      <div class="obj"><span class="mono">75 – 85 %</span><span>couverture de la fourchette annoncée à 80 %</span></div>
+      <div class="obj"><span class="mono">≥ 1,5</span><span>erreur des cas signalés / erreur des cas fiables</span></div>
+      <div class="obj"><span class="mono">&lt; 300 ms</span><span>latence p95 de l'API, explication comprise</span></div>
+      <div class="obj"><span class="mono">1 cmd</span><span>pour reconstruire données, modèle et images</span></div>
+    </div>
   </div>
-</div>
-%%FOOT%%</section>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
 
-<!-- 13 · fiabilité + erreurs -->
-<section class="slide"><div class="label">05 · RÉSULTATS · LE DOUTE EST-IL UTILE ?</div>
-<h2>Les signaux de fiabilité trient bien les erreurs</h2>
-<div class="res">
-  <table class="t" style="margin-top:6px">
-    <tr><th>Niveau</th><th class="n">Annonces</th><th class="n">Part</th><th class="n">MAE</th></tr>
-    <tr><td><span class="tag t-ok">FIABLE</span></td><td class="n">11 259</td><td class="n">89 %</td><td class="n">168 $</td></tr>
-    <tr><td><span class="tag t-warn">PRUDENCE</span></td><td class="n">1 227</td><td class="n">10 %</td><td class="n">266 $</td></tr>
-    <tr><td><span class="tag t-ko">HORS DOMAINE</span></td><td class="n">166</td><td class="n">1 %</td><td class="n">546 $</td></tr>
-  </table>
-  <div>
-    <div class="box"><h3>Les 20 pires erreurs</h3><p>11 sur 20 étaient signalées (prudence ou hors domaine). Ce sont surtout des biens de luxe sur les côtes et quelques annonces mal saisies.</p></div>
-    <div class="box" style="margin-top:18px"><h3>Ce qu'on en tire</h3><p>Le signal ne sert pas à masquer l'estimation mais à la nuancer : l'interface affiche le niveau, la fourchette et un message d'avertissement en clair.</p></div>
+<!-- ======================================================= 05 · cadre -->
+<section class="slide" data-title="I · Cadre et équipe">
+  <div class="label">I · Contexte et cadrage · Cadre du projet</div>
+  <h2>Un projet de module, <em>mené comme un produit</em></h2>
+  <div class="cadre">
+    <div data-a="up">
+      <div class="kv"><b>Organisme</b><span>EMSI Casablanca, 5<sup>e</sup> année, semestre 9</span></div>
+      <div class="kv"><b>Module</b><span>Développement et déploiement d'applications intelligentes</span></div>
+      <div class="kv"><b>Sujet 14 du catalogue</b><span>Estimation et comparaison de loyers immobiliers</span></div>
+      <div class="kv"><b>Exigences du module</b><span>composant d'IA, API sécurisée, base de données, conteneurs, CI/CD, supervision</span></div>
+      <div class="kv"><b>Livrables</b><span>dépôt public, rapport, affiche d'architecture, soutenance et démonstration</span></div>
+    </div>
+    <div class="org" data-a="fade" style="animation-delay:.2s">
+      <svg width="660" height="420" style="position:absolute;left:0;top:0" aria-hidden="true">
+        <g stroke="#1A1D1F" stroke-width="1.5" fill="none">
+          <path d="M330 92 V128"/><path d="M110 128 H550"/><path d="M110 128 V160"/><path d="M330 128 V160"/><path d="M550 128 V160"/>
+          <path d="M110 300 V336 H550 V300" stroke-dasharray="4 4" stroke="#A39D91"/><path d="M330 300 V336" stroke-dasharray="4 4" stroke="#A39D91"/>
+        </g>
+      </svg>
+      <div class="ob top" style="left:180px;top:0;width:300px"><div class="k">TRINÔME · MÊME ÉQUIPE QUE CHURNLITE</div><b>Équipe LoyerLens</b><p>une branche et une revue par tâche, CI verte obligatoire</p></div>
+      <div class="ob" style="left:0;top:160px;width:212px;height:140px"><div class="k">DONNÉES · PIPELINE</div><b>Zayd Bentalha</b><p>cadrage, données, contrats Pandera, DVC</p></div>
+      <div class="ob" style="left:224px;top:160px;width:212px;height:140px"><div class="k">MODÈLE</div><b>Racha Kebiri</b><p>référence, candidats, MLflow, intervalle conforme</p></div>
+      <div class="ob" style="left:448px;top:160px;width:212px;height:140px"><div class="k">SERVICE</div><b>Hajar Zaitouni</b><p>API, base, sécurité, comparables, SHAP, hors domaine</p></div>
+      <div class="ob" style="left:150px;top:352px;width:360px;text-align:center;background:var(--paper2)"><b style="margin:0;font-size:16px">Ensemble : interface, Docker, CI/CD, supervision, rapport</b></div>
+    </div>
   </div>
-</div>
-<div class="note" style="margin-top:26px">Ratio cas signalés / cas fiables : <b>1,78</b> (objectif ≥ 1,5).</div>
-%%FOOT%%</section>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
 
-<!-- 14 · interface -->
-<section class="slide"><div class="label">05 · APPLICATION · INTERFACE STREAMLIT</div>
-<h2>Un résultat lisible en un écran</h2>
-<div class="duo">
-  <figure><img src="../img/ui_resultat.jpg" alt="résultat"><figcaption>Loyer estimé, fourchette, fiabilité et facteurs explicatifs.</figcaption></figure>
-  <figure><img src="../img/ui_comparables.jpg" alt="comparables"><figcaption>Les cinq comparables, sur carte Folium et en tableau.</figcaption></figure>
-</div>
-%%FOOT%%</section>
-
-<!-- 15 · api + sécurité -->
-<section class="slide"><div class="label">05 · APPLICATION · API ET SÉCURITÉ</div>
-<h2>Une API FastAPI documentée, protégée et testée</h2>
-<div class="grid2">
-  <div>
-    <pre><span class="c"># points d'entrée principaux</span>
-POST <span class="a">/auth/register</span>   consentement obligatoire
-POST <span class="a">/auth/token</span>      JWT 30 min
-POST <span class="a">/estimations</span>     loyer + fourchette + 5 comp.
-GET  <span class="a">/estimations</span>     historique de l'utilisateur
-POST <span class="a">/feedback</span>        loyer réel  · analyste
-GET  <span class="a">/analytics/*</span>     MAE par version · analyste
-DELETE <span class="a">/me</span>            effacement en cascade
-GET  <span class="a">/health /ready /metrics</span></pre>
+<!-- ======================================================= 06 · gantt -->
+<section class="slide" data-title="I · Planning et écarts">
+  <div class="label">I · Contexte et cadrage · Gestion de projet</div>
+  <h2>Prévu sur cinq semaines, <em>livré en avance</em></h2>
+  <svg width="1136" height="318" style="margin-top:20px;display:block" aria-hidden="true">
+    <!-- axe : x = 190 + jour × 28 ; jour 0 = 23/11 -->
+    <g class="gx">
+      <text x="190" y="14">23/11</text><text x="386" y="14">30/11</text><text x="582" y="14">07/12</text><text x="778" y="14">14/12</text><text x="974" y="14">21/12</text><text x="1086" y="14">25/12</text>
+    </g>
+    <g stroke="#D8D0C1"><path d="M190 24 V300"/><path d="M386 24 V300"/><path d="M582 24 V300"/><path d="M778 24 V300"/><path d="M974 24 V300"/><path d="M1086 24 V300"/></g>
+    <text class="k" x="0" y="46" style="font:600 11px var(--mono);fill:#A39D91;letter-spacing:.14em">PRÉVU</text>
+    <g>
+      <text class="gl" x="0" y="74">S1 · données, DVC</text>      <rect data-a="grow" x="190" y="58" width="140" height="22" rx="4" fill="#1A1D1F"/><text class="gt" x="198" y="73">v0.1</text>
+      <text class="gl" x="0" y="104">S2 · modèle, MLflow</text>    <rect data-a="grow" style="animation-delay:.1s" x="386" y="88" width="140" height="22" rx="4" fill="#1A1D1F"/><text class="gt" x="394" y="103">v0.2</text>
+      <text class="gl" x="0" y="134">S3 · API, sécurité, IA</text> <rect data-a="grow" style="animation-delay:.2s" x="582" y="118" width="140" height="22" rx="4" fill="#1A1D1F"/><text class="gt" x="590" y="133">v0.3</text>
+      <text class="gl" x="0" y="164">S4 · UI, Docker, CI/CD</text> <rect data-a="grow" style="animation-delay:.3s" x="778" y="148" width="140" height="22" rx="4" fill="#1A1D1F"/><text class="gt" x="786" y="163">v0.9</text>
+      <text class="gl" x="0" y="194">S5 · évaluation, rapport</text><rect data-a="grow" style="animation-delay:.4s" x="974" y="178" width="140" height="22" rx="4" fill="#1A1D1F"/><text class="gt" x="982" y="193">v1.0</text>
+    </g>
+    <text x="0" y="236" style="font:600 11px var(--mono);fill:#B4472A;letter-spacing:.14em">RÉEL · HISTORIQUE GIT</text>
+    <g>
+      <text class="gl" x="0" y="266">Développement</text><rect data-a="grow" style="animation-delay:.6s" x="190" y="250" width="392" height="22" rx="4" fill="#B4472A"/><text class="gt" x="198" y="265">v1.0 · code, CI, images GHCR · 07/12</text>
+      <text class="gl" x="0" y="296">Documents</text><rect data-a="grow" style="animation-delay:.8s" x="610" y="280" width="84" height="22" rx="4" fill="#E08A6C"/><text class="gs" x="736" y="295">rapport 08/12 · affiche, soutenance 11/12</text>
+    </g>
+    <g data-a="fade" style="animation-delay:1s"><path d="M722 24 V306" stroke="#B4472A" stroke-width="1.5" stroke-dasharray="3 3"/><text x="728" y="40" style="font:700 12px var(--mono);fill:#B4472A">12/12 · soutenance</text></g>
+  </svg>
+  <div class="ecarts" data-a="up" style="animation-delay:.9s">
+    <div class="ec"><b>Règle de doute révisée</b><p>Les petites villes rendaient 28 % des cas « prudence » sans plus d'erreur (ratio 1,11). Diagnostic sur la validation, règle corrigée : ratio 1,78.</p></div>
+    <div class="ec"><b>Un seul worker API</b><p>Avec deux workers, chaque processus avait ses propres compteurs Prometheus. Un worker suffit : p95 = 166 ms.</p></div>
+    <div class="ec"><b>Nommage des images</b><p>GHCR refusait les noms imbriqués <code>loyerlens/api</code>. Un seul paquet, tags <code>api-&lt;sha&gt;</code> et <code>ui-&lt;sha&gt;</code>.</p></div>
   </div>
-  <ul class="b" style="margin-top:0">
-    <li>Mots de passe hachés en argon2, secrets uniquement dans <code>.env</code> (ignoré par Git)</li>
-    <li>Rôles vérifiés côté serveur : utilisateur, analyste, admin</li>
-    <li>Schémas Pydantic : surface, pièces, coordonnées hors plage → 422</li>
-    <li>Chaque estimation garde la version du modèle qui l'a produite</li>
-    <li>PostgreSQL 16, schéma versionné avec Alembic</li>
-    <li>Ports publiés sur 127.0.0.1, conteneurs non root</li>
-    <li>25 tests pytest (données, modèle, API) + ruff dans la CI</li>
-  </ul>
-</div>
-%%FOOT%%</section>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
 
-<!-- 16 · mlops -->
-<section class="slide"><div class="label">05 · APPLICATION · SUPERVISION</div>
-<h2>Latence, trafic et fiabilité visibles en continu</h2>
-<div class="res">
-  <figure><img src="../img/grafana.jpg" alt="grafana" style="height:440px;object-fit:cover;object-position:top"><figcaption>Tableau de bord Grafana provisionné, alimenté par Prometheus.</figcaption></figure>
-  <div class="kpis">
-    <div class="k"><span class="kv">96 ms</span><span>latence p50<i>400 requêtes, 0 erreur</i></span></div>
-    <div class="k"><span class="kv">166 ms</span><span>latence p95<i><b class="ok">✓ &lt; 300 ms</b></i></span></div>
-    <div class="k"><span class="kv">213 ms</span><span>latence p99</span></div>
-    <div class="k"><span class="kv">3</span><span>alertes Prometheus<i>p95 &gt; 300 ms · 5xx &gt; 2 % · hors domaine &gt; 20 %</i></span></div>
-    <div class="k"><span class="kv">5</span><span>services Docker Compose<i>ui · api · db · prometheus · grafana</i></span></div>
+<!-- ======================================================= 07 · existant -->
+<section class="slide" data-title="II · Existant">
+  <div class="label">II · Analyse des besoins · Existant</div>
+  <h2>Les méthodes actuelles, <em>et ce qui leur manque</em></h2>
+  <div class="ba">
+    <div class="ba-h"><span>AUJOURD'HUI</span><span></span><span>AVEC LOYERLENS</span></div>
+    <div class="ba-r" data-a="up" style="animation-delay:.05s"><div class="bf">Parcourir quelques annonces<small>échantillon au hasard, aucun recul</small></div><div class="ar">→</div><div class="af">Cinq comparables choisis<small>proches en distance et en caractéristiques, sur carte</small></div></div>
+    <div class="ba-r" data-a="up" style="animation-delay:.12s"><div class="bf">Prix au pi² × surface<small>MAE 344 $ : ignore équipements, pièces, localisation fine</small></div><div class="ar">→</div><div class="af">Gradient boosting sur 21 variables<small>MAE 183 $, deux fois moins d'erreur</small></div></div>
+    <div class="ba-r" data-a="up" style="animation-delay:.19s"><div class="bf">Un chiffre sans marge<small>on ne sait pas à quel point s'y fier</small></div><div class="ar">→</div><div class="af">Fourchette calibrée à 80 %<small>vérifiée : 80,2 % des loyers réels dedans</small></div></div>
+    <div class="ba-r" data-a="up" style="animation-delay:.26s"><div class="bf">Estimateurs en ligne fermés<small>pas d'explication, pas de signal de doute</small></div><div class="ar">→</div><div class="af">Facteurs SHAP et niveau de fiabilité<small>fiable · prudence · hors domaine</small></div></div>
+    <div class="ba-r" data-a="up" style="animation-delay:.33s"><div class="bf">Modèle figé, jamais réévalué<small>la qualité réelle reste inconnue</small></div><div class="ar">→</div><div class="af">Loyers réels saisis après le bail<small>MAE réelle suivie par version de modèle</small></div></div>
   </div>
-</div>
-%%FOOT%%</section>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
 
-<!-- 17 · suivi production -->
-<section class="slide"><div class="label">05 · APPLICATION · QUALITÉ EN PRODUCTION</div>
-<h2>Les loyers réels jugent le modèle, pas la dérive seule</h2>
-<div class="grid2">
-  <div class="box"><h3>Boucle de retour simulée</h3><p>550 estimations, 150 loyers réels saisis par l'analyste via <code>/feedback</code>.</p>
-    <table class="t" style="margin-top:12px;font-size:16px">
-      <tr><th>Mesure</th><th class="n">Hors ligne</th><th class="n">En ligne</th></tr>
-      <tr><td>MAE</td><td class="n">183 $</td><td class="n">190 $</td></tr>
-      <tr><td>MAPE</td><td class="n">11,8 %</td><td class="n">12,4 %</td></tr>
-      <tr><td>Couverture 80 %</td><td class="n">80,2 %</td><td class="n">74,7 %</td></tr>
-    </table></div>
-  <div class="box"><h3>Dérive des saisies (Evidently)</h3><p>Test KS avec correction de Bonferroni sur chaque variable, entre l'entraînement et les saisies récentes. Démonstration : surfaces gonflées de 35 %.</p>
-    <pre>square_feet   dérive  p ≈ 6e-158
-autres        stables</pre>
-    <p style="margin-top:10px">Une dérive déclenche une vérification. On ne réentraîne que si la MAE réelle se dégrade.</p></div>
-</div>
-%%FOOT%%</section>
-
-<!-- 18 · limites -->
-<section class="slide"><div class="label">06 · CONCLUSION · LIMITES</div>
-<h2>Ce que LoyerLens ne fait pas encore</h2>
-<div class="grid3">
-  <div class="cell"><b>Données de 2019, US</b><p>Un seul instantané d'annonces américaines : pas d'effet du temps, pas de marché marocain. Les loyers affichés ne sont pas des loyers signés.</p></div>
-  <div class="cell"><b>Luxe et zones rares</b><p>L'erreur reste forte sur les biens haut de gamme côtiers et les villes peu représentées ; le signal de doute les repère mais ne les corrige pas.</p></div>
-  <div class="cell"><b>Boucle de retour simulée</b><p>Les 150 loyers réels sont simulés. La couverture en ligne (74,7 %) passe sous 75 % : à surveiller avec de vrais labels.</p></div>
-</div>
-<div class="grid3" style="margin-top:28px">
-  <div class="cell"><b>Un seul worker</b><p>Choisi pour des compteurs Prometheus justes ; la montée en charge demanderait le mode multiprocessus.</p></div>
-  <div class="cell"><b>Déploiement local</b><p>Docker Compose sur un poste ; images prêtes sur GHCR mais pas d'hébergement public.</p></div>
-  <div class="cell"><b>Intervalle global</b><p>Même largeur relative pour tous les biens ; un intervalle conditionnel serait plus juste.</p></div>
-</div>
-%%FOOT%%</section>
-
-<!-- 19 · bilan -->
-<section class="slide dark"><div class="label">06 · CONCLUSION · BILAN ET PERSPECTIVES</div>
-<h2>Les cinq objectifs sont atteints</h2>
-<div class="grid3" style="margin-top:30px">
-  <div class="cell"><div class="kpi">0,53</div><b>Précision</b><p>MAE divisée par deux face à la référence (objectif ≤ 0,80).</p></div>
-  <div class="cell"><div class="kpi">80,2 %</div><b>Fourchette honnête</b><p>Couverture conforme à ce qui est annoncé.</p></div>
-  <div class="cell"><div class="kpi">× 1,78</div><b>Doute utile</b><p>Les cas signalés sont bien ceux où l'on se trompe.</p></div>
-</div>
-<div class="grid2" style="margin-top:30px">
-  <div><div class="mono acc small">PERSPECTIVES</div>
-  <ul class="b"><li>Données marocaines (Avito, Mubawab) avec accord des sources</li><li>Intervalle conformal conditionnel (CQR ou par groupe)</li><li>Réentraînement planifié déclenché par la MAE réelle</li></ul></div>
-  <div><div class="mono acc small">CE QUE NOUS RETENONS</div>
-  <ul class="b"><li>Une référence simple rend chaque gain mesurable</li><li>Le test ouvert une seule fois garde les chiffres honnêtes</li><li>Dire « je ne sais pas » fait partie du produit</li></ul></div>
-</div>
-%%FOOT%%</section>
-
-<!-- 20 · fin -->
-<section class="slide dark nofoot">
-<div class="end">
-  <div>
-    %%LOGO_BIG%%
-    <p class="thanks">Merci de votre attention.<br><span class="pierrec" style="font-size:20px">Place à la démonstration et aux questions.</span></p>
-    <p class="mono small pierrec" style="margin-top:34px">github.com/ZeeDrxx/loyerlens · v1.0</p>
+<!-- ======================================================= 08 · besoins fonctionnels -->
+<section class="slide" data-title="II · Besoins fonctionnels">
+  <div class="label">II · Analyse des besoins · Besoins fonctionnels</div>
+  <h2>Trois profils, <em>une même estimation</em></h2>
+  <div class="cols3">
+    <div class="actor" data-a="up"><div class="h">{{ACTOR:#1A1D1F}}<div><b>Utilisateur</b><small>locataire ou bailleur</small></div></div>
+      <ol class="bf-l u"><li>Créer un compte avec consentement, se connecter</li><li>Saisir un bien : position, surface, pièces, équipements</li><li>Obtenir loyer, fourchette, fiabilité et facteurs</li><li>Voir cinq comparables sur une carte</li><li>Retrouver son historique, supprimer son compte</li></ol></div>
+    <div class="actor" data-a="up" style="animation-delay:.12s"><div class="h">{{ACTOR:#B4472A}}<div><b>Analyste</b><small>hérite de l'utilisateur</small></div></div>
+      <ol class="bf-l a"><li>Saisir le loyer réel signé d'une estimation</li><li>Suivre la MAE réelle par version de modèle</li><li>Voir la couverture observée de la fourchette</li><li>Voir l'activité et l'erreur par zone</li></ol></div>
+    <div class="actor" data-a="up" style="animation-delay:.24s"><div class="h">{{ACTOR:#2F5A86}}<div><b>Administrateur</b><small>hérite de l'analyste</small></div></div>
+      <ol class="bf-l d"><li>Attribuer les rôles des comptes</li><li>Promouvoir un modèle qui a passé la porte qualité</li><li>Revenir à la version ou à l'image précédente</li><li>Surveiller latence, erreurs et dérive</li></ol></div>
   </div>
-  <div class="refs">
-    <div class="mono acc small">RÉFÉRENCES</div>
-    <p>UCI ML Repository, <i>Apartment for Rent Classified</i>, 2019, DOI 10.24432/C5X623, CC BY 4.0</p>
-    <p>Angelopoulos &amp; Bates, <i>A Gentle Introduction to Conformal Prediction</i>, 2021</p>
-    <p>Lundberg &amp; Lee, <i>A Unified Approach to Interpreting Model Predictions</i>, NeurIPS 2017</p>
-    <p>Ke et al., <i>LightGBM: A Highly Efficient Gradient Boosting Decision Tree</i>, NeurIPS 2017</p>
-    <p>Liu, Ting &amp; Zhou, <i>Isolation Forest</i>, ICDM 2008</p>
-    <p>Sculley et al., <i>Hidden Technical Debt in Machine Learning Systems</i>, NeurIPS 2015</p>
-  </div>
-</div></section>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
 
-</div><div id="bar"></div>
-<div id="hint">← → pour naviguer · F plein écran</div><script>
-const slides=[...document.querySelectorAll('.slide')];let i=0;
-function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);const st=document.getElementById('stage');
- st.style.transformOrigin='center center';st.style.transform=`translate(-50%,-50%) scale(${s})`;}
+<!-- ======================================================= 09 · besoins non fonctionnels -->
+<section class="slide" data-title="II · Besoins non fonctionnels">
+  <div class="label">II · Analyse des besoins · Besoins non fonctionnels</div>
+  <h2>Sûr, rapide, honnête <em>et simple à lire</em></h2>
+  <div class="cols4">
+    <div class="nf" data-a="up"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B4472A" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div class="t">Sécurité</div><div class="v">JWT · argon2</div>
+      <ul><li>jeton de 30 min, trois rôles</li><li>loi 09-08 : consentement, effacement</li><li>secrets hors Git, conteneurs non root</li></ul></div>
+    <div class="nf" data-a="up" style="animation-delay:.1s"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B4472A" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><div class="t">Performance</div><div class="v">p95 &lt; 300 ms</div>
+      <ul><li>explication SHAP comprise</li><li>modèle chargé une fois au démarrage</li><li>bundle de 13 Mo dans l'image</li></ul></div>
+    <div class="nf" data-a="up" style="animation-delay:.2s"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B4472A" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="t">Fiabilité</div><div class="v">porte qualité</div>
+      <ul><li>contrats de données Pandera</li><li>aucune promotion sans <code>passed</code></li><li>retour arrière par alias ou image</li></ul></div>
+    <div class="nf" data-a="up" style="animation-delay:.3s"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B4472A" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg></div><div class="t">Ergonomie</div><div class="v">1 écran</div>
+      <ul><li>résultat, carte et raisons ensemble</li><li>entrée invalide : message clair (422)</li><li>doute affiché en clair</li></ul></div>
+  </div>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 10 · cas d'utilisation -->
+<section class="slide" data-title="III · Cas d'utilisation">
+  <div class="label">III · Conception · Diagramme de cas d'utilisation</div>
+  <h2 style="font-size:34px">Qui fait quoi <em>dans LoyerLens</em></h2>
+  <div class="tools"><span>UML 2.5</span><span>diagrammes dessinés en SVG</span><span>schéma relationnel issu de SQLAlchemy</span></div>
+  <svg class="uml" width="1136" height="480" style="margin-top:6px;display:block" aria-hidden="true" data-a="fade">
+    <defs><marker id="gen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#1A1D1F" stroke-width="1.2"/></marker>
+      <marker id="op" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#5E5A52" stroke-width="1.3"/></marker></defs>
+    <rect x="250" y="6" width="640" height="466" rx="14" fill="#FBF8F2" stroke="#1A1D1F" stroke-width="1.5"/>
+    <text class="ut" x="270" y="32">Système LoyerLens</text>
+    <!-- acteurs -->
+    <g stroke="#1A1D1F" stroke-width="1.6" fill="none">
+      <circle cx="100" cy="70" r="13"/><path d="M100 83v34M80 96h40M100 117l-16 22M100 117l16 22"/>
+      <circle cx="100" cy="250" r="13" stroke="#B4472A"/><path d="M100 263v34M80 276h40M100 297l-16 22M100 297l16 22" stroke="#B4472A"/>
+      <circle cx="100" cy="410" r="13" stroke="#2F5A86"/><path d="M100 423v20M80 432h40M100 443l-12 16M100 443l12 16" stroke="#2F5A86"/>
+    </g>
+    <text class="ua" x="100" y="160" text-anchor="middle">Utilisateur</text>
+    <text class="ua" x="100" y="340" text-anchor="middle" fill="#B4472A">Analyste</text>
+    <text class="ua" x="100" y="476" text-anchor="middle" fill="#2F5A86">Admin</text>
+    <path d="M100 232 V170" stroke="#1A1D1F" stroke-width="1.3" marker-end="url(#gen)"/>
+    <path d="M100 394 V350" stroke="#1A1D1F" stroke-width="1.3" marker-end="url(#gen)"/>
+    <!-- cas -->
+    <g fill="#fff" stroke="#1A1D1F" stroke-width="1.3">
+      <ellipse cx="400" cy="66" rx="112" ry="22"/><ellipse cx="400" cy="122" rx="112" ry="22"/><ellipse cx="400" cy="178" rx="112" ry="22" stroke="#B4472A" stroke-width="2"/>
+      <ellipse cx="740" cy="122" rx="122" ry="22"/><ellipse cx="740" cy="178" rx="122" ry="22"/>
+      <ellipse cx="740" cy="66" rx="122" ry="22"/>
+      <ellipse cx="400" cy="262" rx="112" ry="22"/><ellipse cx="400" cy="318" rx="112" ry="22"/><ellipse cx="740" cy="290" rx="122" ry="22"/>
+      <ellipse cx="400" cy="402" rx="112" ry="22"/><ellipse cx="740" cy="402" rx="122" ry="22"/>
+    </g>
+    <g class="uc" text-anchor="middle">
+      <text x="400" y="71">Créer un compte, se connecter</text><text x="400" y="127">Consulter l'historique</text><text x="400" y="183" font-weight="700">Estimer un loyer</text>
+      <text x="740" y="71">Supprimer son compte</text><text x="740" y="127">Voir les 5 comparables</text><text x="740" y="183">Voir les facteurs et la fiabilité</text>
+      <text x="400" y="267">Saisir le loyer réel</text><text x="400" y="323">Suivre la MAE par version</text><text x="740" y="295">Consulter la dérive</text>
+      <text x="400" y="407">Attribuer les rôles</text><text x="740" y="407">Promouvoir / revenir (CLI)</text>
+    </g>
+    <!-- includes -->
+    <g stroke="#5E5A52" stroke-width="1.2" stroke-dasharray="5 4" fill="none" marker-end="url(#op)">
+      <path d="M512 172 L618 130"/><path d="M512 180 L616 180"/>
+    </g>
+    <text class="us" x="540" y="140">«include»</text><text class="us" x="540" y="196">«include»</text>
+    <!-- associations -->
+    <g stroke="#1A1D1F" stroke-width="1.2" fill="none">
+      <path d="M126 96 L288 66"/><path d="M126 100 L288 122"/><path d="M126 106 L288 178"/><path d="M126 92 Q 470 -4 618 64"/>
+      <path d="M126 276 L288 262" stroke="#B4472A"/><path d="M126 282 L288 318" stroke="#B4472A"/><path d="M126 290 Q 450 424 618 296" stroke="#B4472A"/>
+      <path d="M126 432 L288 404" stroke="#2F5A86"/><path d="M126 440 Q 450 470 618 408" stroke="#2F5A86"/>
+    </g>
+  </svg>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 11 · séquence -->
+<section class="slide" data-title="III · Séquence">
+  <div class="label">III · Conception · Diagramme de séquence</div>
+  <h2 style="font-size:34px">Une estimation, <em>de la saisie à la base</em></h2>
+  <svg class="uml" width="1136" height="520" style="margin-top:14px;display:block" aria-hidden="true">
+    <defs><marker id="sq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1A1D1F"/></marker>
+      <marker id="sr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#5E5A52" stroke-width="1.3"/></marker></defs>
+    <!-- têtes -->
+    <g fill="#fff" stroke="#1A1D1F" stroke-width="1.5">
+      <rect x="10" y="0" width="140" height="38" rx="8"/><rect x="230" y="0" width="160" height="38" rx="8"/><rect x="470" y="0" width="170" height="38" rx="8" stroke="#B4472A" stroke-width="2"/>
+      <rect x="720" y="0" width="190" height="38" rx="8" stroke="#B4472A" stroke-width="2"/><rect x="990" y="0" width="140" height="38" rx="8"/>
+    </g>
+    <g class="ut" text-anchor="middle" style="font-size:14.5px">
+      <text x="80" y="24">Utilisateur</text><text x="310" y="24">Streamlit</text><text x="555" y="24">API FastAPI</text><text x="815" y="24">RentEstimator</text><text x="1060" y="24">PostgreSQL</text>
+    </g>
+    <g stroke="#A39D91" stroke-width="1.2" stroke-dasharray="4 4"><path d="M80 38V512"/><path d="M310 38V512"/><path d="M555 38V512"/><path d="M815 38V512"/><path d="M1060 38V512"/></g>
+    <!-- activations -->
+    <g fill="#F2DCCF" stroke="#B4472A" stroke-width="1.2"><rect x="549" y="112" width="12" height="356"/><rect x="809" y="208" width="12" height="194"/></g>
+    <g fill="#EAE3D6" stroke="#1A1D1F" stroke-width="1"><rect x="304" y="62" width="12" height="430"/></g>
+    <!-- messages -->
+    <g stroke="#1A1D1F" stroke-width="1.4" fill="none" marker-end="url(#sq)">
+      <path data-a="draw" d="M80 70 H300"/>
+      <path data-a="draw" style="animation-delay:.15s" d="M316 118 H545"/>
+      <path data-a="draw" style="animation-delay:.3s" d="M561 168 h40 v18 h-38"/>
+      <path data-a="draw" style="animation-delay:.45s" d="M561 214 H805"/>
+      <path data-a="draw" style="animation-delay:.6s" d="M821 246 h40 v16 h-38"/>
+      <path data-a="draw" style="animation-delay:.7s" d="M821 290 h40 v16 h-38"/>
+      <path data-a="draw" style="animation-delay:.8s" d="M821 334 h40 v16 h-38"/>
+      <path data-a="draw" style="animation-delay:1s" d="M561 422 H1056"/>
+    </g>
+    <g stroke="#5E5A52" stroke-width="1.3" fill="none" stroke-dasharray="6 4" marker-end="url(#sr)">
+      <path d="M809 396 H565"/><path d="M1060 446 H565"/><path d="M549 470 H320"/><path d="M304 492 H84"/>
+    </g>
+    <g class="um">
+      <text x="92" y="62">saisit le bien et valide</text>
+      <text x="328" y="110">POST /api/v1/estimations  (Bearer JWT)</text>
+      <text x="610" y="182">vérifie jeton, rôle, schéma → 422 si hors plage</text>
+      <text x="574" y="206">estimate(bien)</text>
+      <text x="870" y="258">loyer = exp(HGB(x)) · fourchette e^±q̂</text>
+      <text x="870" y="302">5 comparables (BallTree)</text>
+      <text x="870" y="346">SHAP 8 facteurs · niveau de fiabilité</text>
+      <text x="600" y="390" fill="#5E5A52">résultat</text>
+      <text x="600" y="414">INSERT estimation (+ version du modèle, latence)</text>
+      <text x="840" y="440" fill="#5E5A52">ok</text>
+      <text x="360" y="464" fill="#5E5A52">201 · JSON</text>
+      <text x="110" y="486" fill="#5E5A52">loyer, fourchette, carte, raisons</text>
+    </g>
+    <g data-a="fade" style="animation-delay:1.2s"><rect x="880" y="468" width="250" height="40" rx="8" fill="#fff" stroke="#D8D0C1"/><text class="us" x="894" y="493">p95 mesurée : 166 ms (cible 300)</text></g>
+  </svg>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 12 · classes -->
+<section class="slide" data-title="III · Classes">
+  <div class="label">III · Conception · Diagramme de classes</div>
+  <h2 style="font-size:34px">Des données persistées <em>et un modèle figé</em></h2>
+  <svg class="uml" width="1136" height="520" style="margin-top:12px;display:block" aria-hidden="true" data-a="fade">
+    <defs><marker id="dia" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="14" markerHeight="10" orient="auto"><path d="M0,5 L7,0 L14,5 L7,10 z" fill="#1A1D1F"/></marker>
+      <marker id="dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#5E5A52" stroke-width="1.3"/></marker></defs>
+    <text class="ug" x="0" y="12">PERSISTÉ · POSTGRESQL (SQLALCHEMY + ALEMBIC)</text>
+    <text class="ug" x="640" y="12">EN MÉMOIRE · BUNDLE JOBLIB DU CHAMPION</text>
+    <!-- User -->
+    <g><rect x="0" y="26" width="250" height="196" rx="8" fill="#fff" stroke="#1A1D1F" stroke-width="1.5"/><path d="M0 60H250M0 166H250" stroke="#1A1D1F"/>
+      <text class="ut" x="125" y="49" text-anchor="middle">User</text>
+      <text class="um" x="12" y="82">id : UUID</text><text class="um" x="12" y="100">email : str (unique)</text><text class="um" x="12" y="118">password_hash : argon2</text><text class="um" x="12" y="136">role : utilisateur / analyste / admin</text><text class="um" x="12" y="154">consent_at : datetime</text>
+      <text class="um" x="12" y="188">+ supprimer() : cascade</text><text class="um" x="12" y="206">+ changer_role(role)</text></g>
+    <!-- Estimation -->
+    <g><rect x="0" y="282" width="290" height="234" rx="8" fill="#fff" stroke="#B4472A" stroke-width="2"/><path d="M0 316H290M0 480H290" stroke="#B4472A"/>
+      <text class="ut" x="145" y="305" text-anchor="middle">Estimation</text>
+      <text class="um" x="12" y="338">id, user_id, created_at</text><text class="um" x="12" y="356">model_version : str</text><text class="um" x="12" y="374">zone, state</text><text class="um" x="12" y="392">inputs : JSON</text><text class="um" x="12" y="410">loyer_estime : float</text><text class="um" x="12" y="428">borne_basse, borne_haute</text><text class="um" x="12" y="446">fiabilite : str</text><text class="um" x="12" y="464">details : JSON · latency_ms</text>
+      <text class="um" x="12" y="502">+ to_out() : EstimationOut</text></g>
+    <!-- Feedback -->
+    <g><rect x="360" y="330" width="230" height="140" rx="8" fill="#fff" stroke="#1A1D1F" stroke-width="1.5"/><path d="M360 364H590M360 452H590" stroke="#1A1D1F"/>
+      <text class="ut" x="475" y="353" text-anchor="middle">Feedback</text>
+      <text class="um" x="372" y="386">estimation_id (unique)</text><text class="um" x="372" y="404">loyer_reel : float</text><text class="um" x="372" y="422">commentaire : str?</text><text class="um" x="372" y="440">created_at</text></g>
+    <!-- RentEstimator -->
+    <g><rect x="640" y="26" width="290" height="196" rx="8" fill="#fff" stroke="#B4472A" stroke-width="2"/><path d="M640 60H930M640 130H930" stroke="#B4472A"/>
+      <text class="ut" x="785" y="49" text-anchor="middle">RentEstimator</text>
+      <text class="um" x="652" y="82">pipeline : HGB (21 var.)</text><text class="um" x="652" y="100">conformal_q : 0,184</text><text class="um" x="652" y="118">metadata : version, sha256</text>
+      <text class="um" x="652" y="152">+ estimate(bien) : dict</text><text class="um" x="652" y="170">+ predict_frame(df)</text><text class="um" x="652" y="188">+ explain(df) : 8 facteurs</text><text class="um" x="652" y="206">+ explainer() : TreeExplainer</text></g>
+    <!-- composants -->
+    <g fill="#fff" stroke="#1A1D1F" stroke-width="1.5">
+      <rect x="640" y="290" width="150" height="92" rx="8"/><rect x="810" y="290" width="150" height="92" rx="8"/><rect x="980" y="290" width="156" height="92" rx="8"/>
+    </g>
+    <g stroke="#1A1D1F"><path d="M640 318H790M810 318H960M980 318H1136"/></g>
+    <g class="ut" text-anchor="middle" style="font-size:14px"><text x="715" y="310">PpsfBaseline</text><text x="885" y="310">Comparables</text><text x="1058" y="310">OODDetector</text></g>
+    <g class="um" style="font-size:11.5px">
+      <text x="650" y="340">médiane ville→État</text><text x="650" y="358">+ predict(df)</text><text x="650" y="374">min_rows = 30</text>
+      <text x="820" y="340">BallTree haversine</text><text x="820" y="358">+ query(bien) : 5</text><text x="820" y="374">pool = 60</text>
+      <text x="990" y="340">kNN p90/p99, IForest</text><text x="990" y="358">+ assess(df) : niveau</text><text x="990" y="374">plages 0,5–99,5 %</text>
+    </g>
+    <!-- relations -->
+    <g stroke="#1A1D1F" stroke-width="1.4" fill="none">
+      <path d="M125 222 V280" marker-start="url(#dia)"/><path d="M290 400 H358" marker-start="url(#dia)"/>
+      <path d="M715 222 V288" marker-start="url(#dia)"/><path d="M885 222 V288" marker-start="url(#dia)"/><path d="M915 222 Q 1058 240 1058 288" marker-start="url(#dia)"/>
+    </g>
+    <g class="us"><text x="134" y="238">1</text><text x="134" y="276">0..*</text><text x="298" y="392">1</text><text x="330" y="392">0..1</text></g>
+    <path d="M300 300 Q 470 250 636 150" stroke="#5E5A52" stroke-width="1.3" fill="none" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+    <text class="us" x="420" y="236">«produit par» · model_version</text>
+    <rect x="640" y="420" width="496" height="94" rx="8" fill="#FBF8F2" stroke="#D8D0C1"/>
+    <text class="um" x="656" y="446">Suppression du compte → estimations → feedback, en cascade (loi 09-08).</text>
+    <text class="um" x="656" y="470">Chaque estimation garde la version du modèle qui l'a produite :</text>
+    <text class="um" x="656" y="490">la MAE réelle se calcule par version.</text>
+  </svg>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 13 · technologies -->
+<section class="slide" data-title="IV · Technologies">
+  <div class="label">IV · Réalisation · Environnement et technologies</div>
+  <h2>Une pile <em>open source</em>, choisie couche par couche</h2>
+  <div class="tech">
+    <div class="tg" data-a="up"><div class="k">DONNÉES ET MODÈLE</div>
+      <div class="ti"><img src="{{IMG:icons/python.svg}}" alt=""><div>Python 3.12<small>langage unique</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/pandas.svg}}" alt=""><div>pandas · NumPy<small>préparation</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/pandera.png}}" alt=""><div>Pandera<small>contrats de données</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/scikitlearn.svg}}" alt=""><div>scikit-learn 1.6<small>HGB, BallTree, IForest</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/shap-sq.png}}" alt=""><div>SHAP<small>explication des facteurs</small></div></div></div>
+    <div class="tg" data-a="up" style="animation-delay:.1s"><div class="k">MLOPS</div>
+      <div class="ti"><img src="{{IMG:icons/si-dvc.svg}}" alt=""><div>DVC<small>pipeline reproductible</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/si-mlflow.svg}}" alt=""><div>MLflow<small>suivi et registre</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/si-prefect.svg}}" alt=""><div>Prefect<small>flux d'entraînement</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/evidently.png}}" alt=""><div>Evidently<small>dérive des saisies</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/pytest.svg}}" alt=""><div>pytest · ruff<small>25 tests, lint</small></div></div></div>
+    <div class="tg" data-a="up" style="animation-delay:.2s"><div class="k">SERVICE</div>
+      <div class="ti"><img src="{{IMG:icons/fastapi.svg}}" alt=""><div>FastAPI<small>API REST, OpenAPI</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/si-pydantic.svg}}" alt=""><div>Pydantic<small>validation des entrées</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/si-jsonwebtokens.svg}}" alt=""><div>JWT · argon2<small>authentification</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/postgresql.svg}}" alt=""><div>PostgreSQL 16<small>SQLAlchemy, Alembic</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/streamlit.svg}}" alt=""><div>Streamlit · Folium<small>interface et carte</small></div></div></div>
+    <div class="tg" data-a="up" style="animation-delay:.3s"><div class="k">LIVRAISON ET SUIVI</div>
+      <div class="ti"><img src="{{IMG:icons/docker.svg}}" alt=""><div>Docker Compose<small>5 services</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/githubactions.svg}}" alt=""><div>GitHub Actions<small>CI/CD</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/github.svg}}" alt=""><div>GHCR<small>images taguées par SHA</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/prometheus.svg}}" alt=""><div>Prometheus<small>métriques, 3 alertes</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/grafana.svg}}" alt=""><div>Grafana<small>tableau de bord</small></div></div></div>
+  </div>
+  <div class="envl" data-a="fade" style="animation-delay:.5s"><span><b>POSTE</b>Windows 11 · VS Code · Docker Desktop</span><span><b>DÉPÔT</b>github.com/ZeeDrxx/loyerlens</span><span><b>DONNÉES</b>UCI · CC BY 4.0</span></div>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 14 · architecture -->
+<section class="slide" data-title="IV · Architecture">
+  <div class="label">IV · Réalisation · Architecture</div>
+  <h2 style="font-size:34px">Hors ligne on <em>construit</em>, en ligne on <em>sert</em></h2>
+  <div style="position:absolute;left:72px;top:150px;width:1136px;height:500px">
+    <svg width="1136" height="500" style="position:absolute;left:0;top:0" aria-hidden="true">
+      <defs><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1A1D1F"/></marker>
+        <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B4472A"/></marker></defs>
+      <g stroke="#1A1D1F" stroke-width="1.5" fill="none" marker-end="url(#aa)">
+        <path data-a="draw" d="M180 84 H214"/>
+        <path data-a="draw" style="animation-delay:.2s" d="M420 84 H454"/>
+        <path data-a="draw" style="animation-delay:.6s" d="M930 160 V196"/>
+        <path data-a="draw" style="animation-delay:.7s" d="M930 312 V346"/>
+      </g>
+      <g stroke="#B4472A" stroke-width="2" fill="none" marker-end="url(#ab)">
+        <path data-a="draw" style="animation-delay:.4s" d="M660 84 H694 V250 H808"/>
+      </g>
+      <path d="M808 440 H560 Q 520 440 520 400 V176" stroke="#B4472A" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#ab)" data-a="fade" style="animation-delay:1s"/>
+      <path d="M318 150 V320" stroke="#A39D91" stroke-width="1.3" stroke-dasharray="4 4" fill="none"/>
+    </svg>
+    <div class="zone" style="left:0;top:0">01 · SOURCE</div><div class="zone" style="left:216px;top:0">02 · CHAÎNE HORS LIGNE</div><div class="zone" style="left:810px;top:0">03 · SERVICE</div>
+    <div class="ab" style="left:0;top:24px;width:180px;height:152px" data-a="up"><div class="k">DONNÉES · UCI</div><div class="h"><b>Apartment for Rent<small>99 492 annonces<br>CC BY 4.0</small></b></div><ul><li>téléchargé par DVC, hors Git</li></ul></div>
+    <div class="ab" style="left:216px;top:24px;width:204px;height:126px" data-a="up" style="animation-delay:.1s"><div class="k">PIPELINE</div><div class="h"><img src="{{IMG:icons/si-dvc.svg}}" alt=""><b>DVC · Pandera<small>download → validate → clean</small></b></div><ul><li>84 343 lignes, empreinte SHA-256</li></ul></div>
+    <div class="ab hl" style="left:456px;top:24px;width:204px;height:152px" data-a="up" style="animation-delay:.2s"><div class="k">ENTRAÎNEMENT</div><div class="h"><img src="{{IMG:icons/si-mlflow.svg}}" alt=""><b>train → evaluate<small>MLflow · Prefect</small></b></div><ul><li>3 candidats + référence</li><li>test ouvert une fois</li><li>tag <code>quality_gate</code></li></ul></div>
+    <div class="atag" style="left:700px;top:62px">promote</div>
+    <div class="ab soft" style="left:216px;top:320px;width:280px;height:160px" data-a="up" style="animation-delay:.3s"><div class="k">CI/CD · À CHAQUE PUSH SUR MAIN</div><div class="h"><img src="{{IMG:icons/githubactions.svg}}" alt=""><b>GitHub Actions<small>ruff · pytest · dvc repro</small></b></div><ul><li>build + test de fumée + test de charge</li><li>images <code>api-&lt;sha&gt;</code>, <code>ui-&lt;sha&gt;</code> sur GHCR</li><li>retour arrière = image précédente</li></ul></div>
+    <div class="ab" style="left:810px;top:24px;width:240px;height:136px" data-a="up" style="animation-delay:.4s"><div class="k">INTERFACE · :8501</div><div class="h"><img src="{{IMG:icons/streamlit.svg}}" alt=""><b>Streamlit<small>Folium / Leaflet</small></b></div><ul><li>estimer, historique, vue analyste</li></ul></div>
+    <div class="ab hl" style="left:810px;top:198px;width:240px;height:114px" data-a="up" style="animation-delay:.5s"><div class="k">API · :8000</div><div class="h"><img src="{{IMG:icons/fastapi.svg}}" alt=""><b>FastAPI + bundle<small>JWT · rôles · /metrics</small></b></div><ul><li>champion figé dans l'image</li></ul></div>
+    <div class="ab" style="left:810px;top:348px;width:240px;height:112px" data-a="up" style="animation-delay:.6s"><div class="k">BASE</div><div class="h"><img src="{{IMG:icons/postgresql.svg}}" alt=""><b>PostgreSQL 16<small>users · estimations · feedback</small></b></div></div>
+    <div class="ab" style="left:1070px;top:198px;width:66px;height:262px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:14px" data-a="up" style="animation-delay:.7s"><div class="k" style="writing-mode:vertical-rl;transform:rotate(180deg)">SUPERVISION</div><img src="{{IMG:icons/prometheus.svg}}" style="width:30px" alt=""><img src="{{IMG:icons/grafana.svg}}" style="width:30px" alt=""><img src="{{IMG:icons/evidently.png}}" style="width:30px" alt=""></div>
+    <div class="atag" style="left:540px;top:432px">loyers réels → MAE par version</div>
+  </div>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 15 · composant intelligent -->
+<section class="slide" data-title="IV · Composant intelligent">
+  <div class="label">IV · Réalisation · Composant intelligent</div>
+  <h2 style="font-size:34px">Un modèle <em>et quatre garde-fous</em></h2>
+  <div class="flow">
+    <svg width="1136" height="250" style="position:absolute;left:0;top:0" aria-hidden="true">
+      <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1A1D1F"/></marker></defs>
+      <g stroke="#1A1D1F" stroke-width="1.6" fill="none" marker-end="url(#fa)">
+        <path data-a="draw" style="animation-delay:.2s" d="M168 115 H190"/><path data-a="draw" style="animation-delay:.35s" d="M362 115 H384"/>
+        <path data-a="draw" style="animation-delay:.5s" d="M556 115 H578"/><path data-a="draw" style="animation-delay:.65s" d="M750 115 H772"/><path data-a="draw" style="animation-delay:.8s" d="M944 115 H966"/>
+      </g>
+    </svg>
+    <div class="fb" style="left:0" data-a="up"><div class="k">ENTRÉE</div><b>Le bien</b><p>position, surface, pièces, équipements, mois</p></div>
+    <div class="fb hl" style="left:194px" data-a="up" style="animation-delay:.15s"><div class="k">MODÈLE</div><b>HistGradient­Boosting</b><p>cible log(loyer), 1 500 arbres, 21 variables</p><div class="v">MAE 187 $ (val.)</div></div>
+    <div class="fb" style="left:388px" data-a="up" style="animation-delay:.3s"><div class="k">FOURCHETTE</div><b>Conforme à 80 %</b><p>quantile des écarts sur 8 435 annonces de calibration</p><div class="v">q̂ = 0,184</div></div>
+    <div class="fb" style="left:582px" data-a="up" style="animation-delay:.45s"><div class="k">EXPLICATION</div><b>SHAP en 8 facteurs</b><p>affichés en % autour du loyer moyen du modèle</p><div class="v">24 ms / bien</div></div>
+    <div class="fb" style="left:776px" data-a="up" style="animation-delay:.6s"><div class="k">COMPARABLES · DOUTE</div><b>5 voisins + fiabilité</b><p>BallTree haversine · kNN, Isolation Forest, plages</p><div class="v">3 niveaux</div></div>
+    <div class="fb out" style="left:970px" data-a="up" style="animation-delay:.75s"><div class="k">SORTIE</div><b>Réponse JSON</b><p>loyer, fourchette, facteurs, carte, niveau de fiabilité</p></div>
+  </div>
+  <div class="models" data-a="up" style="animation-delay:.9s">
+    <div>
+      <div class="k" style="margin-bottom:6px">MAE SUR LA VALIDATION (12 651 ANNONCES)</div>
+      <div class="mrow"><span>Référence prix / pi²</span><div><div class="bar" style="width:100%" data-a="grow"></div></div><span>355 $</span></div>
+      <div class="mrow"><span>Ridge (log)</span><div><div class="bar" style="width:100.3%" data-a="grow"></div></div><span>356 $</span></div>
+      <div class="mrow"><span>Random Forest</span><div><div class="bar" style="width:56.4%" data-a="grow"></div></div><span>201 $</span></div>
+      <div class="mrow win"><span>HistGradientBoosting</span><div><div class="bar" style="width:52.5%" data-a="grow"></div></div><span>187 $</span></div>
+    </div>
+    <div class="why"><b>Pourquoi pas plus gros ?</b> Une variante à 2 500 arbres gagnait 2 % de MAE (183 $) mais son explication prenait 111 ms au lieu de 24 ms. La Random Forest pesait 62 Mo et expliquait en 233 ms. <b>Le choix tient compte de la latence, pas seulement de la précision.</b></div>
+  </div>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 16 · interfaces : connexion et estimation -->
+<section class="slide" data-title="IV · Interfaces : accès et estimation">
+  <div class="label">IV · Réalisation · Interfaces · Authentification et accueil</div>
+  <h2 style="font-size:34px">Se connecter, <em>puis estimer en un écran</em></h2>
+  <div class="duo">
+    <div data-a="up"><div class="shot"><div class="bar"><i></i><i></i><i></i><span>localhost:8501 · connexion</span></div><img src="{{IMG:../img/ui_connexion.png}}" alt=""></div>
+      <div class="cap"><b>01</b><span>Connexion ou création de compte, avec consentement explicite à la conservation des estimations.</span></div></div>
+    <div data-a="up" style="animation-delay:.15s"><div class="shot"><div class="bar"><i></i><i></i><i></i><span>localhost:8501 · estimer</span></div><img src="{{IMG:../img/ui_resultat.jpg}}" alt=""></div>
+      <div class="cap"><b>02</b><span>Accueil « Estimer » : saisie du bien puis loyer, fourchette, référence de la zone et niveau de fiabilité.</span></div></div>
+  </div>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 17 · interfaces : modules métier -->
+<section class="slide" data-title="IV · Interfaces : modules métier">
+  <div class="label">IV · Réalisation · Interfaces · Modules métier</div>
+  <h2 style="font-size:34px">Comparer, expliquer, <em>suivre la qualité</em></h2>
+  <div class="duo">
+    <div data-a="up"><div class="shot"><div class="bar"><i></i><i></i><i></i><span>localhost:8501 · résultat</span></div><img src="{{IMG:../img/ui_comparables.jpg}}" alt=""></div>
+      <div class="cap"><b>03</b><span>Facteurs SHAP en %, carte et tableau des cinq comparables, saisie du loyer réel.</span></div></div>
+    <div data-a="up" style="animation-delay:.15s"><div class="shot"><div class="bar"><i></i><i></i><i></i><span>localhost:8501 · vue analyste</span></div><img src="{{IMG:../img/ui_analyste.jpg}}" alt=""></div>
+      <div class="cap"><b>04</b><span>Vue analyste : version servie, MAE et couverture réelles, erreur par État, activité par zone.</span></div></div>
+  </div>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 18 · résultats -->
+<section class="slide" data-title="IV · Résultats">
+  <div class="label">IV · Réalisation · Résultats sur 12 652 annonces jamais vues</div>
+  <h2 style="font-size:34px">Deux fois moins d'erreur, <em>et un doute qui trie</em></h2>
+  <div class="res">
+    <div>
+      <div class="k">MODÈLE CONTRE RÉFÉRENCE PRIX / PI²</div>
+      <svg class="ch" width="560" height="250" style="margin-top:10px;display:block" aria-hidden="true">
+        <g stroke="#D8D0C1"><path d="M40 220 H560"/><path d="M40 160 H560" stroke-dasharray="2 4"/><path d="M40 100 H560" stroke-dasharray="2 4"/><path d="M40 40 H560" stroke-dasharray="2 4"/></g>
+        <g font-size="11" fill="#A39D91"><text x="0" y="224">0</text><text x="0" y="164">200</text><text x="0" y="104">400</text><text x="0" y="44">600 $</text></g>
+        <!-- échelle : 0,3 px par $ -->
+        <g>
+          <rect data-a="growy" x="70" y="116.7" width="48" height="103.3" fill="#CFC8BA"/><rect data-a="growy" style="animation-delay:.1s" x="122" y="165.2" width="48" height="54.8" fill="#B4472A"/>
+          <rect data-a="growy" style="animation-delay:.2s" x="240" y="153.8" width="48" height="66.2" fill="#CFC8BA"/><rect data-a="growy" style="animation-delay:.3s" x="292" y="186.4" width="48" height="33.6" fill="#B4472A"/>
+          <rect data-a="growy" style="animation-delay:.4s" x="410" y="53.3" width="48" height="166.7" fill="#CFC8BA"/><rect data-a="growy" style="animation-delay:.5s" x="462" y="120.1" width="48" height="99.9" fill="#B4472A"/>
+        </g>
+        <g font-size="12.5" font-weight="700" text-anchor="middle"><text x="94" y="110">344</text><text x="146" y="158" fill="#B4472A">183</text><text x="264" y="147">221</text><text x="316" y="180" fill="#B4472A">112</text><text x="434" y="47">556</text><text x="486" y="113" fill="#B4472A">333</text></g>
+        <g font-size="12" fill="#5E5A52" text-anchor="middle"><text x="120" y="242">MAE</text><text x="290" y="242">erreur médiane</text><text x="460" y="242">RMSE</text></g>
+      </svg>
+      <div style="display:flex;gap:18px;font:12px var(--mono);color:var(--stone);margin-top:4px"><span><b style="display:inline-block;width:10px;height:10px;background:#CFC8BA;margin-right:6px"></b>référence</span><span><b style="display:inline-block;width:10px;height:10px;background:#B4472A;margin-right:6px"></b>LoyerLens</span></div>
+      <div class="big3">
+        <div class="b3"><div class="v ok">0,53</div><p>ratio MAE · objectif ≤ 0,80</p></div>
+        <div class="b3"><div class="v ok">80,2 %</div><p>couverture · objectif 75–85 %</p></div>
+        <div class="b3"><div class="v ok">166 ms</div><p>latence p95 · objectif &lt; 300</p></div>
+      </div>
+    </div>
+    <div>
+      <div class="k">ERREUR MOYENNE SELON LE NIVEAU DE FIABILITÉ</div>
+      <div class="rel">
+        <div class="relr"><span><span class="pill p-ok">fiable</span><small>11 259 · 89 %</small></span><div><div class="bar" style="width:30.8%;background:var(--ok)" data-a="grow"></div></div><span>168 $</span></div>
+        <div class="relr"><span><span class="pill p-warn">prudence</span><small>1 227 · 10 %</small></span><div><div class="bar" style="width:48.7%;background:var(--warn)" data-a="grow"></div></div><span>266 $</span></div>
+        <div class="relr"><span><span class="pill p-ko">hors domaine</span><small>166 · 1 %</small></span><div><div class="bar" style="width:100%;background:var(--ko)" data-a="grow"></div></div><span>546 $</span></div>
+      </div>
+      <div class="big3" style="grid-template-columns:1fr 1fr">
+        <div class="b3"><div class="v ok">× 1,78</div><p>erreur des cas signalés / fiables · objectif ≥ 1,5</p></div>
+        <div class="b3"><div class="v">11 / 20</div><p>pires erreurs déjà signalées, surtout du luxe côtier</p></div>
+      </div>
+      <div class="big3" style="grid-template-columns:1fr 1fr;margin-top:14px">
+        <div class="b3"><div class="v">0 / 37</div><p>États où le modèle perd contre la référence</p></div>
+        <div class="b3"><div class="v">190 $</div><p>MAE en ligne sur 150 loyers réels simulés</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 19 · conclusion -->
+<section class="slide" data-title="Conclusion">
+  <div class="label">Conclusion · Bilan, limites et perspectives</div>
+  <h2>Les objectifs sont tenus, <em>les limites sont connues</em></h2>
+  <div class="concl">
+    <div class="cc" data-a="up"><div class="k">BILAN</div><ul><li>MAE divisée par deux face à la référence</li><li>fourchette conforme à ce qu'elle annonce</li><li>doute utile : les cas signalés sont ceux où l'on se trompe</li><li>application complète, reproductible, supervisée</li></ul></div>
+    <div class="cc" data-a="up" style="animation-delay:.1s"><div class="k">COMPÉTENCES ACQUISES</div><ul><li>prédiction conforme et explicabilité</li><li>chaîne MLOps : DVC, MLflow, porte qualité</li><li>API sécurisée, rôles, loi 09-08</li><li>CI/CD, conteneurs, supervision</li></ul></div>
+    <div class="cc" data-a="up" style="animation-delay:.2s"><div class="k">LIMITES</div><ul><li>annonces US de 2019, pas des baux signés</li><li>erreur forte sur le luxe et les zones rares</li><li>loyers réels simulés : couverture en ligne 74,7 %</li><li>déploiement local, un seul worker</li></ul></div>
+  </div>
+  <div class="road">
+    <svg width="1136" height="60" style="position:absolute;left:0;top:0" aria-hidden="true">
+      <path data-a="draw" d="M10 30 C 200 6, 360 54, 560 30 S 900 8, 1126 30" stroke="#B4472A" stroke-width="2" fill="none"/>
+      <circle cx="10" cy="30" r="8" fill="#F3EEE4" stroke="#1A1D1F" stroke-width="2"/><circle cx="400" cy="34" r="8" fill="#F3EEE4" stroke="#1A1D1F" stroke-width="2"/><circle cx="790" cy="22" r="8" fill="#B4472A"/>
+    </svg>
+    <div class="rs" style="left:0" data-a="up" style="animation-delay:.3s"><div class="y">PERSPECTIVE 1</div><b>Données marocaines</b><p>annonces Avito, Mubawab, avec accord des sources</p></div>
+    <div class="rs" style="left:390px" data-a="up" style="animation-delay:.4s"><div class="y">PERSPECTIVE 2</div><b>Fourchette conditionnelle</b><p>CQR ou calibration par groupe de biens</p></div>
+    <div class="rs" style="left:780px" data-a="up" style="animation-delay:.5s"><div class="y">PERSPECTIVE 3</div><b>Réentraînement planifié</b><p>déclenché par la MAE réelle, pas par la seule dérive</p></div>
+  </div>
+  <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
+</section>
+
+<!-- ======================================================= 20 · fin -->
+<section class="slide" data-title="Merci">
+  <div class="glow"></div>
+  <div class="end">
+    <div data-a="up">
+      <h1>Merci<i>.</i></h1>
+      <p class="lead">Un loyer estimé, <em>une fourchette honnête</em>, cinq biens pour comparer, et un doute affiché quand il le faut.</p>
+      <p class="mono" style="font-size:13px;color:var(--stone-l);margin-top:34px;letter-spacing:.08em">DÉMONSTRATION · QUESTIONS → &nbsp; github.com/ZeeDrxx/loyerlens</p>
+    </div>
+    <div class="refs" data-a="up" style="animation-delay:.2s">
+      <div class="k" style="color:var(--brick)">ANNEXES · RÉFÉRENCES</div>
+      <p><b>UCI ML Repository</b>, Apartment for Rent Classified, 2019, DOI 10.24432/C5X623, CC BY 4.0</p>
+      <p><b>Angelopoulos &amp; Bates</b>, A Gentle Introduction to Conformal Prediction, 2021</p>
+      <p><b>Lundberg &amp; Lee</b>, A Unified Approach to Interpreting Model Predictions, NeurIPS 2017</p>
+      <p><b>Ke et al.</b>, LightGBM, NeurIPS 2017</p>
+      <p><b>Liu, Ting &amp; Zhou</b>, Isolation Forest, ICDM 2008</p>
+      <p><b>Sculley et al.</b>, Hidden Technical Debt in Machine Learning Systems, NeurIPS 2015</p>
+      <p style="margin-top:16px">Rapport, affiche d'architecture et code : dossier <code>docs/</code> du dépôt.</p>
+    </div>
+  </div>
+  <div class="cover-team"><div><b>Zayd Bentalha</b><b>Racha Kebiri</b><b>Hajar Zaitouni</b></div><span>EMSI · DÉCEMBRE 2026</span></div>
+</section>
+
+</div>
+<div id="bar"></div>
+<div id="hint"><kbd>←</kbd><kbd>→</kbd> naviguer · <kbd>F</kbd> plein écran · <kbd>N</kbd> notes · <kbd>P</kbd> présentateur · <kbd>M</kbd> animations</div>
+<div id="notes"><small>NOTES</small><span id="nt"></span></div>
+<script>
+const NOTES = [
+  "Bonjour. Nous présentons LoyerLens : une application qui estime le loyer d'un logement, donne une fourchette, montre cinq biens comparables, explique ses facteurs et dit quand elle doute.",
+  "Six temps, selon la structure demandée : introduction, cadrage, besoins, conception, réalisation, conclusion. Une question guide tout le projet.",
+  "Le contexte : on juge un loyer à partir de quelques annonces. Nos données : 84 343 annonces américaines, un loyer médian de 1 385 dollars, et un prix au pied carré qui varie de 1 à 7,6 entre les centiles extrêmes.",
+  "La problématique, et cinq objectifs chiffrés que nous avons fixés avant de toucher au jeu de test.",
+  "Le cadre : un projet du module, sujet 14. Même trinôme que ChurnLite ; chacun porte une partie, l'intégration est faite ensemble.",
+  "Prévu sur cinq semaines, livré en avance : la v1.0 est taguée le 7 décembre. Trois ajustements expliquent les écarts : la règle de doute, le nombre de workers et le nommage des images.",
+  "Ce qui existe aujourd'hui, et ce que LoyerLens ajoute à chaque fois, avec le chiffre qui le prouve.",
+  "Les besoins fonctionnels par profil. L'analyste hérite de l'utilisateur, l'administrateur de l'analyste.",
+  "Les besoins non fonctionnels : sécurité, performance, fiabilité, ergonomie, chacun avec sa mesure.",
+  "Le diagramme de cas d'utilisation. Estimer un loyer inclut toujours les comparables et l'explication.",
+  "Le scénario principal : la requête passe par l'API, qui contrôle le jeton et le schéma, appelle l'estimateur, enregistre le résultat avec la version du modèle, puis répond.",
+  "À gauche ce qui est stocké, à droite ce qui est chargé en mémoire. Chaque estimation garde la version du modèle qui l'a produite.",
+  "Les technologies, par couche. Tout est open source.",
+  "L'architecture : hors ligne, DVC et MLflow produisent un modèle contrôlé ; il est figé dans l'image de l'API. Les loyers réels reviennent en base et mesurent la qualité par version.",
+  "Le composant intelligent : un gradient boosting, puis quatre garde-fous. Nous avons écarté un modèle plus gros parce que son explication était quatre fois plus lente.",
+  "Les interfaces : la connexion, puis l'écran d'estimation.",
+  "Les modules métier : comparables et facteurs pour l'utilisateur, vue de qualité pour l'analyste.",
+  "Les résultats sur le test, ouvert une seule fois : deux fois moins d'erreur que la référence, une fourchette qui couvre 80,2 %, et des signaux de doute qui isolent bien les grosses erreurs.",
+  "Le bilan, les compétences acquises, les limites, et trois perspectives.",
+  "Merci. Place à la démonstration et à vos questions."
+];
+const slides=[...document.querySelectorAll('.slide')];let i=0,pw=null,t0=null;
+slides.forEach((s,k)=>{const p=s.querySelector('.pg');if(p)p.textContent=String(k+1).padStart(2,'0')+' / '+slides.length});
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${s})`}
 function go(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('on',k===i));
- document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';history.replaceState(null,'','#'+(i+1));}
-addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(i+1)}
- else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(i-1)}
- else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
- else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
-addEventListener('click',e=>{if(e.clientX>innerWidth/2)go(i+1);else go(i-1)});
-setTimeout(()=>document.getElementById('hint').style.opacity=0,4000);addEventListener('resize',fit);fit();go((parseInt(location.hash.slice(1))||1)-1);
-</script></body></html>
+  document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';document.getElementById('nt').textContent=NOTES[i]||'';
+  history.replaceState(null,'','#'+(i+1));presenter()}
+function presenter(){if(!pw||pw.closed)return;const d=pw.document,nx=slides[i+1];
+  d.getElementById('pt').textContent=(i+1)+' / '+slides.length+' · '+slides[i].dataset.title;
+  d.getElementById('pc').textContent=nx?'Ensuite : '+nx.dataset.title:'Dernière slide';d.getElementById('pn').textContent=NOTES[i]||''}
+function openPresenter(){pw=window.open('','loyerlens-presentateur','width=760,height=520');if(!pw)return;t0=t0||Date.now();
+  pw.document.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Présentateur · LoyerLens</title><style>'+
+  'body{margin:0;background:#1A1D1F;color:#F3EEE4;font-family:system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}'+
+  'header{display:flex;justify-content:space-between;align-items:baseline;padding:18px 24px;border-bottom:1px solid #3A3F43}'+
+  '#pt{font-size:20px;font-weight:600}#tm{font:600 32px ui-monospace,monospace;color:#E9A58C}'+
+  'main{flex:1;padding:22px 24px;font-size:26px;line-height:1.5;overflow:auto}'+
+  'footer{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-top:1px solid #3A3F43;color:#B9B2A6;font-size:16px}'+
+  'button{font:inherit;background:#26292C;color:#F3EEE4;border:1px solid #3A3F43;border-radius:6px;padding:9px 16px;cursor:pointer;margin-left:8px}'+
+  '</style></head><body><header><span id="pt"></span><span id="tm">00:00</span></header><main id="pn"></main>'+
+  '<footer><span id="pc"></span><span><button id="b1">← Précédente</button><button id="b2">Suivante →</button></span></footer></body></html>');
+  pw.document.close();pw.document.getElementById('b1').onclick=()=>go(i-1);pw.document.getElementById('b2').onclick=()=>go(i+1);
+  pw.addEventListener('keydown',key);presenter()}
+setInterval(()=>{if(pw&&!pw.closed&&t0){const s=Math.floor((Date.now()-t0)/1000);pw.document.getElementById('tm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}},1000);
+function key(e){const k=e.key;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(i+1)}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();go(i-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(slides.length-1);
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(k==='n'||k==='N')document.body.classList.toggle('notes');
+  else if(k==='m'||k==='M')document.body.classList.toggle('nomotion');
+  else if(k==='p'||k==='P')openPresenter()}
+addEventListener('keydown',key);
+addEventListener('click',e=>{if(e.target.closest('#notes'))return;go(i+(e.clientX>innerWidth/2?1:-1))});
+let idle;addEventListener('mousemove',()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),2500)});
+setTimeout(()=>document.getElementById('hint').style.opacity=0,4500);
+addEventListener('resize',fit);fit();go((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

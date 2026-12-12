@@ -1,38 +1,47 @@
-"""Assemble la soutenance autonome : polices, images et logo intégrés en base64."""
-import base64, mimetypes, re, sys
+"""Assemble la soutenance en un seul fichier HTML autonome (polices, logos et images intégrés).
+
+Usage : python build.py  ->  LoyerLens_Soutenance.html
+"""
+import base64
+import mimetypes
+import re
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-LOGO = ('<span class="logo" style="font-size:{fs}px"><svg width="{w}" height="{w}" viewBox="0 0 40 40" aria-hidden="true">'
-        '<circle cx="17" cy="17" r="12" fill="{bg}" stroke="{ink}" stroke-width="3"/>'
-        '<path d="M10.5 18.5 L17 12.2 L23.5 18.5 V24 H10.5 Z" fill="#C2502A"/>'
-        '<rect x="15.2" y="19.6" width="3.6" height="4.4" fill="{bg}"/>'
-        '<path d="M26 26 L34.5 34.5" stroke="{ink}" stroke-width="4.2" stroke-linecap="round"/></svg>'
-        '<span>Loyer<span class="l">Lens</span></span></span>')
+ICI = Path(__file__).resolve().parent
+ASSETS = ICI.parent / "assets"
+SORTIE = ICI / "LoyerLens_Soutenance.html"
+MARK = ('<svg width="{w}" height="{w}" viewBox="0 0 40 40" aria-hidden="true">'
+        '<circle cx="17" cy="17" r="12" fill="#fff" stroke="#1A1D1F" stroke-width="3"/>'
+        '<path d="M10.5 18.5 L17 12.2 L23.5 18.5 V24 H10.5 Z" fill="#B4472A"/>'
+        '<rect x="15.2" y="19.6" width="3.6" height="4.4" fill="#fff"/>'
+        '<path d="M26 26 L34.5 34.5" stroke="#1A1D1F" stroke-width="4.2" stroke-linecap="round"/></svg>')
+ACTOR = ('<svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="{c}" stroke-width="2.2" stroke-linecap="round">'
+         '<circle cx="20" cy="11" r="6"/><path d="M8 36c0-7 5-12 12-12s12 5 12 12"/></svg>')
 
 
-def data_uri(path: Path) -> str:
-    mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-    return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
+def data_uri(chemin: Path) -> str:
+    mime = mimetypes.guess_type(chemin.name)[0] or "application/octet-stream"
+    return f"data:{mime};base64," + base64.b64encode(chemin.read_bytes()).decode()
 
 
-def main(out: Path) -> None:
-    html = (HERE / "src.html").read_text(encoding="utf-8")
-    fonts = (HERE / "../assets/fonts.css").resolve().read_text(encoding="utf-8")
-    html = html.replace('<link rel="stylesheet" href="../assets/fonts.css">', f"<style>{fonts}</style>")
-    html = html.replace("%%LOGO_BIG%%", LOGO.format(fs=72, w=96, bg="#0E0E0E", ink="#F2F0EA"))
-    slides = html.split('<section class="slide')
-    total = len(slides) - 1
-    for n in range(1, total + 1):
-        dark = slides[n].lstrip().startswith("dark")
-        logo = LOGO.format(fs=15, w=22, bg="#0E0E0E" if dark else "#F2F0EA", ink="#F2F0EA" if dark else "#0E0E0E")
-        foot = f'<div class="foot"><span>{logo}</span><span class="mono">{n:02d} / {total}</span></div>'
-        slides[n] = slides[n].replace("%%FOOT%%", foot)
-    html = '<section class="slide'.join(slides)
-    html = re.sub(r'src="(\.\./[^"]+)"', lambda m: f'src="{data_uri((HERE / m.group(1)).resolve())}"', html)
-    out.write_text(html, encoding="utf-8")
-    print(out, total, "slides", round(out.stat().st_size / 1e6, 2), "Mo")
+def image(ref: str) -> str:
+    chemin = (ASSETS / ref) if ref.startswith("icons/") else (ICI / ref)
+    return data_uri(chemin.resolve())
 
 
-if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "LoyerLens_Soutenance.html")
+def fusionner_styles(html: str) -> str:
+    """Réunit deux attributs style="" d'une même balise (sinon le second est ignoré)."""
+    motif = re.compile(r'(<[^>]*?)style="([^"]*)"([^>]*?)style="([^"]*)"')
+    while motif.search(html):
+        html = motif.sub(lambda m: f'{m.group(1)}style="{m.group(2)};{m.group(4)}"{m.group(3)}', html)
+    return html
+
+
+html = (ICI / "src.html").read_text(encoding="utf-8")
+html = html.replace("/*{{FONTS}}*/", (ICI / "fonts.css").read_text(encoding="utf-8"))
+html = re.sub(r"\{\{MARK:(\d+)\}\}", lambda m: MARK.format(w=m.group(1)), html)
+html = re.sub(r"\{\{ACTOR:(#[0-9A-Fa-f]{6})\}\}", lambda m: ACTOR.format(c=m.group(1)), html)
+html = re.sub(r"\{\{IMG:([^}]+)\}\}", lambda m: image(m.group(1)), html)
+html = fusionner_styles(html)
+SORTIE.write_text(html, encoding="utf-8")
+print(f"{SORTIE.name} : {len(html) // 1024} Ko")
