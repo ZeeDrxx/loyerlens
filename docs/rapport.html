@@ -82,7 +82,7 @@
     <div><i>Module</i><b>Développement et déploiement d'applications intelligentes</b></div>
     <div><i>Période</i><b>Décembre 2026<br>Année 2026–2027</b></div>
     <div><i>Dépôt</i><b>github.com/ZeeDrxx/loyerlens</b></div>
-    <div><i>Version</i><b>v1.0 · modèle n° 3</b></div>
+    <div><i>Version</i><b>v2.0 · microservices · modèle n° 3</b></div>
     <div><i>Données</i><b>UCI Apartment for Rent · CC BY 4.0</b></div>
   </div>
   <div class="bot"><span class="k">estimer · comparer · expliquer</span><span class="k">EMSI Casablanca</span></div>
@@ -91,20 +91,20 @@
 <h1><span class="num">RÉSUMÉ</span>Résumé</h1>
 <div class="abstract">
 <p>Ce rapport présente <b>LoyerLens</b>, une application intelligente qui estime le loyer mensuel d'un logement à partir de ses caractéristiques. Elle accompagne chaque estimation de quatre éléments : un intervalle de prédiction à 80 %, cinq biens comparables, une explication des facteurs et un niveau de fiabilité qui signale les logements éloignés des données d'apprentissage. Le modèle est un <i>HistGradientBoostingRegressor</i> entraîné sur log(loyer) à partir de 84 343 annonces américaines nettoyées (jeu UCI <i>Apartment for Rent Classified</i>, CC BY 4.0). Il est comparé à une référence métier : la médiane du prix au pied carré de la ville, multipliée par la surface.</p>
-<p>Sur un jeu de test de 12 652 annonces jamais vues, l'erreur absolue moyenne est de <b>183 $</b>, contre 344 $ pour la référence (ratio 0,53). Le R² vaut 0,82 et l'erreur relative moyenne 11,8 %. L'intervalle conforme couvre <b>80,2 %</b> des loyers réels. Les estimations signalées ont une erreur <b>1,78 fois</b> plus forte que les autres, ce qui montre que le signalement est utile. La p95 de latence de l'API est de <b>166 ms</b>, sous l'objectif de 300 ms.</p>
+<p>Sur un jeu de test de 12 652 annonces jamais vues, l'erreur absolue moyenne est de <b>183 $</b>, contre 344 $ pour la référence (ratio 0,53). Le R² vaut 0,82 et l'erreur relative moyenne 11,8 %. L'intervalle conforme couvre <b>80,2 %</b> des loyers réels. Les estimations signalées ont une erreur <b>1,78 fois</b> plus forte que les autres, ce qui montre que le signalement est utile. La p95 de latence, mesurée à travers la passerelle et les trois microservices, est de <b>171 ms</b>, sous l'objectif de 300 ms.</p>
 <p>La solution suit une chaîne MLOps complète :</p>
 <ul>
 <li>contrats de données Pandera et pipeline DVC ;</li>
 <li>suivi et registre MLflow avec contrôle qualité et promotion explicite ;</li>
 <li>orchestration Prefect ;</li>
-<li>API FastAPI sécurisée (JWT, argon2, rôles) sur PostgreSQL ;</li>
+<li>architecture microservices : passerelle Nginx et trois services FastAPI (authentification, estimation, historique), chacun avec son image et sa base PostgreSQL ;</li>
 <li>interface Streamlit ;</li>
 <li>conteneurisation Docker Compose ;</li>
 <li>intégration continue GitHub Actions avec images immuables ;</li>
 <li>supervision Prometheus/Grafana et suivi de dérive Evidently.</li>
 </ul>
 </div>
-<p style="margin-top:10px"><b>Mots-clés :</b> régression, gradient boosting, prédiction conforme, SHAP, détection hors distribution, MLOps, FastAPI, MLflow, DVC.</p>
+<p style="margin-top:10px"><b>Mots-clés :</b> régression, gradient boosting, prédiction conforme, SHAP, détection hors distribution, MLOps, microservices, FastAPI, MLflow, DVC.</p>
 
 <div class="toc" style="break-before:page">
 <h1 style="break-before:auto"><span class="num">PLAN</span>Sommaire</h1>
@@ -156,7 +156,15 @@
 <h1><span class="num">CHAPITRE 02</span>Données : source, contrats et nettoyage</h1>
 <h2><span class="num">2.1</span>Source et licence</h2>
 <p>Nous utilisons le jeu <i>Apartment for Rent Classified</i> du UCI Machine Learning Repository [1] (DOI 10.24432/C5X623), publié sous licence <b>CC BY 4.0</b>. La licence autorise la réutilisation avec attribution, et l'attribution figure dans le README, l'API (<code>/api/v1/model</code>) et l'interface. Le jeu contient 100 000 annonces de location publiées aux États-Unis entre décembre 2018 et décembre 2019, décrites par 22 colonnes : prix, surface, chambres, salles de bain, équipements, animaux, photo, frais, ville, État, latitude, longitude, horodatage, etc.</p>
-<div class="note">Les données décrivent le marché américain de 2019. Elles servent à démontrer la méthode, pas à estimer des loyers au Maroc. Le modèle se transposerait à un jeu local sous licence compatible sans changer l'architecture.</div>
+<table>
+<tr><th>Question</th><th>Réponse</th></tr>
+<tr><td>Qui publie le jeu ?</td><td>Le UCI Machine Learning Repository (University of California, Irvine), jeu n° 555, déposé le 25/12/2019</td></tr>
+<tr><td>Que contient-il ?</td><td>Des annonces de location d'appartements aux États-Unis, en deux fichiers (10 000 et 100 000 lignes) ; nous utilisons le second</td></tr>
+<tr><td>Quelle période ?</td><td>Annonces publiées du 07/12/2018 au 26/12/2019 (vérifié sur l'horodatage du fichier)</td></tr>
+<tr><td>Quelle licence ?</td><td>CC BY 4.0 : réutilisation et modification autorisées avec attribution</td></tr>
+<tr><td>Pourquoi ce jeu ?</td><td>Volume suffisant (près de 100 000 annonces), coordonnées GPS pour les comparables, licence ouverte et citable</td></tr>
+</table>
+<div class="note">Les données décrivent le marché américain de 2019. Elles servent à démontrer la méthode, pas à estimer des loyers au Maroc. Nous n'avons trouvé aucun jeu ouvert d'annonces de location marocaines sous licence claire ; la section 2.5 décrit le pilote prévu pour en constituer un.</div>
 <p>Les données ne sont <b>jamais versionnées dans Git</b>. L'étape DVC <code>download</code> télécharge l'archive officielle et extrait le fichier de 100 000 lignes. Les empreintes SHA-256 du fichier brut et du fichier nettoyé sont journalisées dans les rapports et dans MLflow.</p>
 
 <h2><span class="num">2.2</span>Contrats de données (Pandera)</h2>
@@ -187,6 +195,21 @@
 <li><b>Catégorielle :</b> l'État.</li>
 </ul>
 <p>La cible est log(loyer). Ce choix stabilise la variance, rend les erreurs relatives (une erreur de 100 $ n'a pas le même poids à 700 $ qu'à 5 000 $) et donne aux contributions SHAP une lecture multiplicative, donc en pourcentage.</p>
+
+<h2><span class="num">2.5</span>Pilote Maroc</h2>
+<p>Le jury a demandé un modèle entraîné sur le Maroc. Un modèle américain ne se transpose pas : la devise, les prix au mètre carré, les équipements et la géographie diffèrent. Il faut donc des annonces marocaines. Les sources existantes ne conviennent pas telles quelles :</p>
+<ul>
+<li>les indices publics de loyers (par ville ou par quartier) donnent des moyennes, pas des annonces une par une ;</li>
+<li>les extracteurs commerciaux de Mubawab ou d'Avito collectent automatiquement des sites dont les conditions d'utilisation encadrent cette collecte ;</li>
+<li>les annonces contiennent des noms et des numéros de téléphone, protégés par la loi 09-08.</li>
+</ul>
+<p>Nous avons donc préparé la chaîne et un protocole de collecte (<code>docs/maroc/PROTOCOLE.md</code>) :</p>
+<ul>
+<li><b>Collecte :</b> 300 annonces au minimum, 1 000 visées, à Casablanca, Rabat, Marrakech et Tanger. Les annonces sont relevées une à une ou transmises par une agence partenaire avec son accord, sans extraction automatique.</li>
+<li><b>Contrat Pandera strict</b> (<code>loyer/maroc.py</code>) : loyer en dirhams, surface en m², pièces, ville, quartier, coordonnées du centre du quartier, meublé, étage, équipements, date et source. Toute colonne en trop est refusée, donc aucune donnée personnelle ne peut entrer.</li>
+<li><b>Même méthode qu'aux États-Unis :</b> découpage temporel 60/20/20, gradient boosting sur log(loyer), intervalle conforme à 80 %, référence au prix médian du m² du quartier, mêmes objectifs (ratio MAE ≤ 0,80, couverture 75–85 %).</li>
+</ul>
+<div class="note">À la date de ce rapport, aucune annonce marocaine n'a été collectée. La chaîne est testée sur un jeu synthétique, qui ne sert qu'à vérifier le code ; aucun chiffre issu de ce jeu n'est présenté comme un résultat. Une fois le fichier constitué, une commande suffit : <code>python -m loyer.maroc --csv data/maroc/annonces.csv</code>.</div>
 
 <h1><span class="num">CHAPITRE 03</span>Méthodologie du composant intelligent</h1>
 <h2><span class="num">3.1</span>Protocole expérimental</h2>
@@ -249,7 +272,7 @@
 <div class="note"><b>Révision documentée.</b> La première version classait en « prudence » toute ville de moins de 30 annonces. Sur le test, le KPI K4 n'était alors que de 1,11, car 28 % des cas étaient signalés sans être réellement plus erronés. Nous avons diagnostiqué ce problème <i>sur la validation</i>, sans réutiliser le test. Une zone de 1 à 29 annonces n'a pas d'erreur plus forte (MAE 163–206 $ contre 187 $ en moyenne), alors qu'une ville totalement absente en a une (309 $). La distance kNN au-delà de p90 est aussi très prédictive (328 $ contre environ 165 $). La règle a été corrigée en conséquence : une petite zone n'est plus qu'une information. Le modèle lui-même est inchangé. Le test a donc été lu deux fois pour le réglage des règles de fiabilité ; nous le signalons par transparence.</div>
 
 <h1><span class="num">CHAPITRE 04</span>Architecture logicielle et chaîne MLOps</h1>
-<p>La figure 1, en pleine page paysage à la fin de ce chapitre, résume l'architecture livrée : la source, la chaîne hors ligne, le composant intelligent, le service et les briques transverses ; en pointillés, la boucle des loyers réels. La même affiche existe en PDF autonome dans <code>docs/architecture/</code>.</p>
+<p>La figure 1, en pleine page paysage à la fin de ce chapitre, résume l'architecture livrée : la source, la chaîne hors ligne, le composant intelligent, les microservices et les briques transverses ; en pointillés, la boucle des loyers réels. La même affiche existe en PDF autonome dans <code>docs/architecture/</code>.</p>
 
 
 <h2><span class="num">4.1</span>Reproductibilité des données et des modèles</h2>
@@ -271,44 +294,65 @@
 <p>Le workflow GitHub Actions comporte deux tâches :</p>
 <ul>
 <li><b>lint-test</b> : <code>ruff check</code> et <code>pytest</code>, sur des données synthétiques pour être rapide.</li>
-<li><b>train-build</b> : <code>dvc repro</code> complet sur les vraies données, promotion dans l'environnement CI isolé, construction des deux images, test de fumée (<code>/ready</code> puis 100 estimations), archivage des rapports. Sur <code>main</code>, les images sont publiées sur GHCR avec le <b>SHA du commit comme étiquette immuable</b>.</li>
+<li><b>train-build</b> : <code>dvc repro</code> complet sur les vraies données, promotion dans l'environnement CI isolé, construction d'une image par service (<code>auth</code>, <code>estimation</code>, <code>history</code>) et de l'interface, test de fumée de la pile complète (passerelle, trois services, PostgreSQL : <code>/ready</code> puis 100 estimations), archivage des rapports. Sur <code>main</code>, les images sont publiées sur GHCR avec une <b>étiquette immuable</b> <code>&lt;service&gt;-&lt;SHA du commit&gt;</code>.</li>
 </ul>
-<p>Le modèle est figé dans l'image : l'API ne dépend pas de MLflow en production, et chaque image correspond exactement à une version de code et de modèle.</p>
+<p>Le modèle est figé dans l'image du service d'estimation : il ne dépend pas de MLflow en production, et chaque image correspond exactement à une version de code et de modèle.</p>
+
+<h2><span class="num">4.5</span>Architecture microservices</h2>
+<p>La première version servait tout par une seule API. À la demande du jury, elle est découpée en services indépendants, chacun avec son image, sa base (ou aucune) et ses métriques :</p>
+<table>
+<tr><th>Service</th><th>Rôle</th><th>Données</th><th>Mise à l'échelle</th></tr>
+<tr><td><b>gateway</b> (Nginx)</td><td>Point d'entrée unique (:8000), routage par préfixe d'URL, limite de débit sur la connexion, routes <code>/internal</code> fermées</td><td>aucune</td><td>sans état</td></tr>
+<tr><td><b>auth</b></td><td>Inscription, connexion, JWT, rôles, suppression de compte</td><td>base <code>loyerlens_auth</code> : <code>users</code></td><td>une instance</td></tr>
+<tr><td><b>estimation</b></td><td>Modèle champion, intervalle, SHAP, comparables, niveau de fiabilité</td><td>aucune, modèle en mémoire</td><td>réplicable : <code>--scale estimation=3</code></td></tr>
+<tr><td><b>history</b></td><td>Enregistre les estimations et les loyers réels, calcule la qualité par version</td><td>base <code>loyerlens_history</code> : <code>estimations</code>, <code>feedback</code></td><td>une instance</td></tr>
+</table>
+<p>Choix de conception :</p>
+<ul>
+<li><b>Jeton vérifié par chaque service.</b> Le JWT porte l'identifiant et le rôle, signés. Chaque service le vérifie avec le secret partagé, sans appeler <code>auth</code> à chaque requête. Contrepartie : un changement de rôle prend effet à la connexion suivante, au plus 30 min après.</li>
+<li><b>Une base par service, sans clé étrangère entre elles.</b> <code>history</code> garde l'identifiant de l'utilisateur comme simple référence. Chaque service a ses migrations Alembic (<code>alembic -n auth</code>, <code>alembic -n history</code>).</li>
+<li><b>Appels internes protégés.</b> La suppression d'un compte passe par <code>auth</code>, qui appelle <code>DELETE /internal/users/{id}</code> sur <code>history</code> avec un jeton interne, puis supprime le compte. La passerelle ne publie jamais ces routes.</li>
+<li><b>Réplication plutôt que workers.</b> Chaque conteneur n'a qu'un processus. Pour monter en charge, on ajoute des répliques du service d'estimation ; Prometheus les découvre par DNS et collecte chacune.</li>
+<li><b>Déploiement indépendant.</b> Un nouveau modèle ne reconstruit et ne redéploie que l'image <code>estimation</code> ; un retour arrière se fait service par service.</li>
+</ul>
+<p>Mesuré à travers la passerelle, le surcoût de l'appel entre <code>history</code> et <code>estimation</code> est d'environ 5 ms au p95 (171 ms contre 166 ms pour l'API unique). Avec trois répliques du service d'estimation, 400 requêtes passent sans erreur.</p>
 
 <section class="wide"><img src="architecture/LoyerLens_Architecture.png" alt="Figure 1 — Architecture de LoyerLens"></section>
 
 <h1><span class="num">CHAPITRE 05</span>API, base de données, sécurité et interface</h1>
-<h2><span class="num">5.1</span>API REST (FastAPI)</h2>
+<h2><span class="num">5.1</span>API REST publiée par la passerelle</h2>
 <table>
-<tr><th>Route</th><th>Rôle requis</th><th>Fonction</th></tr>
-<tr><td><code>POST /api/v1/auth/register</code></td><td>public</td><td>Création de compte avec consentement explicite obligatoire</td></tr>
-<tr><td><code>POST /api/v1/auth/login</code></td><td>public</td><td>Renvoie un JWT HS256 valable 30 min</td></tr>
-<tr><td><code>GET / DELETE /api/v1/me</code></td><td>connecté</td><td>Profil ; suppression du compte et de toutes ses données (droit à l'effacement)</td></tr>
-<tr><td><code>POST /api/v1/estimations</code></td><td>connecté</td><td>Estimation, intervalle, fiabilité, explication, comparables ; enregistrée avec la version du modèle</td></tr>
-<tr><td><code>GET /api/v1/estimations[/{id}]</code></td><td>propriétaire (analyste : toutes)</td><td>Historique</td></tr>
-<tr><td><code>POST /api/v1/estimations/{id}/feedback</code></td><td>propriétaire</td><td>Loyer réel constaté (label différé), un seul par estimation</td></tr>
-<tr><td><code>GET /api/v1/analytics/feedback</code>, <code>/zones</code></td><td>analyste, admin</td><td>MAE en production par version, couverture des labels, erreur par zone</td></tr>
-<tr><td><code>PATCH /api/v1/users/{id}/role</code></td><td>admin</td><td>Attribution des rôles</td></tr>
-<tr><td><code>/health</code>, <code>/ready</code>, <code>/metrics</code>, <code>/docs</code></td><td>exploitation</td><td>Vivacité, disponibilité (base et modèle), métriques Prometheus, documentation OpenAPI</td></tr>
+<tr><th>Route</th><th>Service</th><th>Rôle requis</th><th>Fonction</th></tr>
+<tr><td><code>POST /api/v1/auth/register</code></td><td>auth</td><td>public</td><td>Création de compte avec consentement explicite obligatoire</td></tr>
+<tr><td><code>POST /api/v1/auth/login</code></td><td>auth</td><td>public</td><td>Renvoie un JWT HS256 valable 30 min</td></tr>
+<tr><td><code>GET / DELETE /api/v1/me</code></td><td>auth</td><td>connecté</td><td>Profil ; suppression du compte et de toutes ses données (droit à l'effacement)</td></tr>
+<tr><td><code>POST /api/v1/estimations</code></td><td>history → estimation</td><td>connecté</td><td>Estimation, intervalle, fiabilité, explication, comparables ; enregistrée avec la version du modèle</td></tr>
+<tr><td><code>GET /api/v1/estimations[/{id}]</code></td><td>history</td><td>propriétaire (analyste : toutes)</td><td>Historique</td></tr>
+<tr><td><code>POST /api/v1/estimations/{id}/feedback</code></td><td>history</td><td>propriétaire</td><td>Loyer réel constaté (label différé), un seul par estimation</td></tr>
+<tr><td><code>GET /api/v1/analytics/feedback</code>, <code>/zones</code></td><td>history</td><td>analyste, admin</td><td>MAE en production par version, couverture des labels, erreur par zone</td></tr>
+<tr><td><code>PATCH /api/v1/users/{id}/role</code></td><td>auth</td><td>admin</td><td>Attribution des rôles</td></tr>
+<tr><td><code>GET /api/v1/model</code></td><td>estimation</td><td>connecté</td><td>Version, algorithme, métriques de test et source des données</td></tr>
+<tr><td><code>/health</code>, <code>/ready</code>, <code>/metrics</code>, <code>/docs/&lt;service&gt;</code></td><td>chacun</td><td>exploitation</td><td>Vivacité, disponibilité (base et modèle), métriques Prometheus, documentation OpenAPI</td></tr>
 </table>
 <p>Pydantic valide toutes les entrées et rejette les champs inconnus, les valeurs infinies, les codes d'État inexistants, les équipements hors liste et les demi-salles de bain mal formées. Toute saisie invalide renvoie une erreur <b>422</b> explicite.</p>
 
 <h2><span class="num">5.2</span>Base de données</h2>
-<p>PostgreSQL 16 est accédé via SQLAlchemy 2. Le schéma est géré par une migration Alembic, appliquée au démarrage du conteneur (<code>alembic upgrade head</code>). Il comporte trois tables :</p>
+<p>Un serveur PostgreSQL 16 héberge <b>une base par service</b>, accédée via SQLAlchemy 2. Chaque service applique ses propres migrations Alembic au démarrage de son conteneur (<code>alembic -n auth upgrade head</code>, <code>alembic -n history upgrade head</code>) et crée sa base si elle n'existe pas. Les tables :</p>
 <ul>
-<li><code>users</code> : e-mail unique, haché argon2, rôle, date de consentement.</li>
-<li><code>estimations</code> : entrées, sortie, intervalle, fiabilité, détails, latence, <b>version du modèle</b>.</li>
-<li><code>feedback</code> : loyer réel, commentaire.</li>
+<li><code>users</code> (base <code>loyerlens_auth</code>) : e-mail unique, haché argon2, rôle, date de consentement.</li>
+<li><code>estimations</code> (base <code>loyerlens_history</code>) : identifiant de l'utilisateur, entrées, sortie, intervalle, fiabilité, détails, latence, <b>version du modèle</b>.</li>
+<li><code>feedback</code> (base <code>loyerlens_history</code>) : loyer réel, commentaire.</li>
 </ul>
-<p>Les clés étrangères en cascade suppriment toutes les données d'un utilisateur quand il efface son compte. Enregistrer la version du modèle avec chaque estimation permet de calculer la vraie MAE en production <i>par version</i> dès que les loyers réels arrivent.</p>
+<p>Quand un utilisateur efface son compte, <code>auth</code> fait purger son historique par <code>history</code> avant de supprimer le compte ; dans la base <code>loyerlens_history</code>, la clé étrangère en cascade supprime aussi les retours. Enregistrer la version du modèle avec chaque estimation permet de calculer la vraie MAE en production <i>par version</i> dès que les loyers réels arrivent.</p>
 
 <h2><span class="num">5.3</span>Sécurité</h2>
 <ul>
   <li><b>Mots de passe :</b> haché argon2id (lauréat de la Password Hashing Competition), 10 caractères minimum.</li>
   <li><b>Jetons :</b> JWT signés par un secret d'au moins 32 caractères ; l'API refuse de démarrer sans lui. Expiration après 30 min, erreurs 401 génériques (« identifiants invalides ») pour ne pas révéler l'existence d'un compte.</li>
   <li><b>Autorisation :</b> trois rôles (utilisateur, analyste, admin). Un utilisateur qui demande l'estimation d'un autre reçoit un 404, et non un 403, pour ne pas révéler qu'elle existe.</li>
+  <li><b>Entre services :</b> chaque service vérifie le JWT lui-même ; les routes <code>/internal</code> exigent un jeton interne distinct (<code>INTERNAL_TOKEN</code>), comparé en temps constant, et la passerelle ne les publie pas. La passerelle limite aussi le débit des tentatives de connexion.</li>
   <li><b>Secrets :</b> uniquement dans <code>.env</code> (ignoré par Git) ; Compose refuse de démarrer si une variable manque. Les ports ne sont exposés que sur 127.0.0.1.</li>
-  <li><b>Conteneur :</b> image <code>python:3.12-slim</code>, utilisateur non root (uid 10001), HEALTHCHECK.</li>
+  <li><b>Conteneurs :</b> une image par service sur <code>python:3.12-slim</code>, utilisateur non root (uid 10001), HEALTHCHECK.</li>
   <li><b>Vie privée :</b> consentement explicite, droit à l'effacement, aucune donnée nominative dans les métriques.</li>
 </ul>
 
@@ -324,7 +368,7 @@
   <div><b>183 $</b>MAE test<br>(référence 344 $)</div>
   <div><b>0,53</b>ratio MAE<br>objectif ≤ 0,80</div>
   <div><b>80,2 %</b>couverture de l'intervalle à 80 %</div>
-  <div><b>166 ms</b>latence p95<br>objectif &lt; 300 ms</div>
+  <div><b>171 ms</b>latence p95<br>objectif &lt; 300 ms</div>
 </div>
 <h2><span class="num">6.1</span>Performance globale (jeu de test, n = 12 652)</h2>
 <table>
@@ -367,23 +411,24 @@
 <p>Au total, 11 des 20 pires erreurs étaient signalées à l’utilisateur (5 hors domaine, 6 prudence). Les 9 restantes relèvent presque toutes du luxe côtier, que la représentation actuelle ne permet pas de voir.</p>
 
 <h2><span class="num">6.6</span>Performance du service (K5)</h2>
-<p>Le script <code>scripts/load_test.py</code> envoie 400 requêtes séquentielles <code>POST /api/v1/estimations</code> au conteneur Docker. Chaque requête comprend l'authentification, la validation, la prédiction, SHAP, les comparables, la détection hors domaine et l'écriture PostgreSQL. Sur ce poste de développement, le résultat est : <b>p50 = 96 ms, p95 = 166 ms, p99 = 213 ms</b>, sans aucune erreur. K5 est <span class="ok">atteint</span>.</p>
+<p>Le script <code>scripts/load_test.py</code> envoie 400 requêtes séquentielles <code>POST /api/v1/estimations</code> à la passerelle. Chaque requête traverse la passerelle, le service historique (jeton, validation, écriture PostgreSQL) et le service d'estimation (prédiction, SHAP, comparables, détection hors domaine). Sur ce poste de développement, le résultat est : <b>p50 = 106 ms, p95 = 171 ms, p99 = 209 ms</b>, sans aucune erreur. L'API unique de la version 1.0 donnait 166 ms au p95 ; le découpage coûte donc environ 5 ms. K5 est <span class="ok">atteint</span>.</p>
 <table>
 <tr><th>KPI</th><th>Cible</th><th>Résultat</th><th>Statut</th></tr>
 <tr><td>K1 ratio MAE</td><td>≤ 0,80</td><td>0,53</td><td class="ok">atteint</td></tr>
 <tr><td>K2 zones pires que la référence</td><td>0</td><td>1 / 88 villes, 0 / 37 États</td><td class="ko">non atteint (cas isolé, analysé)</td></tr>
 <tr><td>K3 couverture 80 %</td><td>75 – 85 %</td><td>80,2 %</td><td class="ok">atteint</td></tr>
 <tr><td>K4 signalement</td><td>≥ 1,5</td><td>1,78</td><td class="ok">atteint</td></tr>
-<tr><td>K5 latence p95</td><td>&lt; 300 ms</td><td>166 ms</td><td class="ok">atteint</td></tr>
+<tr><td>K5 latence p95</td><td>&lt; 300 ms</td><td>171 ms</td><td class="ok">atteint</td></tr>
 <tr><td>K6 revue des pires erreurs</td><td>réalisée</td><td>§ 6.5</td><td class="ok">atteint</td></tr>
 </table>
 
 <h2><span class="num">6.7</span>Tests logiciels</h2>
-<p>Les 25 tests <code>pytest</code> s'exécutent en environ 5 s sur un petit jeu synthétique, sans télécharger les données :</p>
+<p>Les 32 tests <code>pytest</code> s'exécutent en environ 7 s sur de petits jeux synthétiques, sans télécharger les données :</p>
 <ul>
 <li><b>Données :</b> variables, analyse des équipements, nettoyage, rejet par les contrats.</li>
 <li><b>Modèle :</b> découpage déterministe et disjoint, repli de la référence ville → État → pays, meilleure performance que la référence, intervalle cohérent, signalement d'un logement géant et d'une ville inconnue.</li>
-<li><b>API :</b> santé, consentement et mot de passe, e-mail en double, 401 sans jeton, six cas de 422, parcours complet avec retour et 409, isolement entre utilisateurs, rôles, effacement en cascade, métadonnées du modèle.</li>
+<li><b>Microservices :</b> les trois services démarrent ensemble dans le test, reliés par une passerelle simulée qui reproduit le routage Nginx. Sont vérifiés : santé de chaque service, routes internes refusées sans jeton interne, service d'estimation protégé et sans état, consentement et mot de passe, e-mail en double, 401 sans jeton, six cas de 422, parcours complet avec retour et 409, isolement entre utilisateurs, rôles, effacement de l'historique, métadonnées du modèle.</li>
+<li><b>Pilote Maroc :</b> le contrat refuse une colonne de données personnelles et une ville hors liste, la chaîne refuse un jeu trop petit, et elle bat la référence sur un jeu synthétique.</li>
 </ul>
 
 <h1><span class="num">CHAPITRE 07</span>Exploitation : supervision, dérive et retour arrière</h1>
@@ -398,7 +443,7 @@
 <li>erreur relative sur les loyers réels reçus.</li>
 </ul>
 <p>Grafana est provisionné automatiquement (source de données et tableau « LoyerLens — service ») et couvre les quatre signaux d'or : latence, trafic, erreurs, saturation (figure 8). Trois règles d'alerte sont versionnées : p95 &gt; 300 ms, plus de 2 % de réponses 5xx, plus de 20 % d'estimations hors domaine sur une heure.</p>
-<div class="note">Incident rencontré : avec deux workers uvicorn, chaque processus tenait ses propres compteurs, et Prometheus n'en voyait qu'un à chaque collecte (551 estimations comptées au lieu de plus de 900). Nous sommes passés à un seul worker, ce que la marge de latence permet. Le mode <i>multiprocess</i> de prometheus-client est la solution pour monter en charge. Un second incident venait de la création concurrente du compte admin au démarrage (violation d'unicité) ; il est corrigé par une gestion d'<code>IntegrityError</code>.</div>
+<div class="note">Incident rencontré : avec deux workers uvicorn, chaque processus tenait ses propres compteurs, et Prometheus n'en voyait qu'un à chaque collecte (551 estimations comptées au lieu de plus de 900). Nous sommes passés à un seul worker par conteneur. Depuis le passage en microservices, la montée en charge se fait en ajoutant des répliques du service d'estimation, que Prometheus collecte une à une. Un second incident venait de la création concurrente du compte admin au démarrage (violation d'unicité) ; il est corrigé par une gestion d'<code>IntegrityError</code>.</div>
 <figure><img src="img/grafana.jpg" style="max-width:88%"><figcaption>Figure 8 — Tableau de bord Grafana pendant un test de charge.</figcaption></figure>
 
 <h2><span class="num">7.2</span>Dérive des données</h2>
@@ -409,12 +454,12 @@
 <figure><img src="img/ui_analyste.jpg" style="max-width:78%"><figcaption>Figure 9 — Vue analyste : version servie, qualité en production, erreur hors ligne par État, activité par zone.</figcaption></figure>
 
 <h2><span class="num">7.4</span>Mise à jour et retour arrière</h2>
-<p>Une mise à jour suit toujours le même chemin : un nouveau run est enregistré dans le registre, passe le contrôle qualité, est promu explicitement, puis la CI construit une nouvelle image étiquetée par son SHA. Pour revenir en arrière, on redéploie l'image précédente (<code>API_IMAGE=ghcr.io/zeedrxx/loyerlens:api-&lt;sha&gt; docker compose up -d api</code>). Aucun réentraînement n'est nécessaire, et l'alias MLflow <code>previous</code> garde la trace de la version d'avant. Comme chaque estimation stocke la version du modèle, on peut comparer la qualité avant et après le changement.</p>
+<p>Une mise à jour suit toujours le même chemin : un nouveau run est enregistré dans le registre, passe le contrôle qualité, est promu explicitement, puis la CI construit une nouvelle image par service, étiquetée par son SHA. Pour revenir en arrière, on redéploie l'image précédente du seul service concerné (<code>ESTIMATION_IMAGE=ghcr.io/zeedrxx/loyerlens:estimation-&lt;sha&gt; docker compose up -d estimation</code>). Aucun réentraînement n'est nécessaire, et l'alias MLflow <code>previous</code> garde la trace de la version d'avant. Comme chaque estimation stocke la version du modèle, on peut comparer la qualité avant et après le changement.</p>
 
 <h1><span class="num">CHAPITRE 08</span>Limites, éthique et conformité</h1>
 <ul>
   <li><b>Représentativité.</b> Le jeu provient surtout de quelques agrégateurs américains de 2019 et sur-représente le Texas, la Californie et la Virginie. Les zones rurales et le très haut de gamme sont mal couverts, et le système le signale par les niveaux de fiabilité.</li>
-  <li><b>Non-transposabilité.</b> Les résultats ne s'appliquent ni au Maroc ni au marché actuel. Un déploiement réel exigerait des données locales et récentes, ainsi qu'une réévaluation complète.</li>
+  <li><b>Non-transposabilité.</b> Les résultats ne s'appliquent ni au Maroc ni au marché actuel. Un déploiement réel exige des données locales et récentes, ainsi qu'une réévaluation complète : c'est l'objet du pilote Maroc (§ 2.5).</li>
   <li><b>Couverture marginale.</b> L'intervalle à 80 % est garanti en moyenne, pas pour chaque logement. Les biens de luxe sont plus souvent hors intervalle. Des variantes conditionnelles (régression quantile conforme, intervalles normalisés) sont une piste.</li>
   <li><b>Explications.</b> SHAP décrit le modèle, pas la causalité du marché. « Localisation : +47 % » signifie que le modèle ajoute 46 % par rapport à sa moyenne pour ces coordonnées.</li>
   <li><b>Équité et usage.</b> Le modèle n'utilise aucune donnée personnelle ni caractéristique protégée. La géographie peut cependant refléter des inégalités historiques. L'outil est une aide à la décision, et l'interface rappelle que l'estimation est indicative.</li>
@@ -436,6 +481,7 @@
 <tr><td>S3 (07–11/12)</td><td>API, base, sécurité, comparables, SHAP, OOD — v0.3</td><td>Hajar Zaitouni</td></tr>
 <tr><td>S4 (14–18/12)</td><td>Interface, Docker, CI/CD, supervision — v0.9</td><td>Trinôme</td></tr>
 <tr><td>S5 (21–25/12)</td><td>Évaluation finale, rapport, soutenance — v1.0</td><td>Trinôme</td></tr>
+<tr><td>Après soutenance (14/12)</td><td>Retours du jury : microservices, source des données, pilote Maroc — v2.0</td><td>Trinôme</td></tr>
 </table>
 
 <h1><span class="num">CHAPITRE 10</span>Conclusion et perspectives</h1>
@@ -445,7 +491,7 @@
 <li><b>Q2.</b> La prédiction conforme fournit un intervalle dont la couverture réelle (80,2 %) est celle annoncée.</li>
 <li><b>Q3.</b> La combinaison de quatre signaux hors distribution isole les cas à risque : leur erreur est 1,78 fois plus forte que celle des autres.</li>
 <li><b>Q4.</b> SHAP, regroupé en facteurs et exprimé en pourcentage, et les biens comparables rendent l'estimation lisible.</li>
-<li><b>Q5.</b> La chaîne MLOps (DVC, MLflow, Prefect, CI, images immuables, Prometheus/Grafana, Evidently, labels différés) rend le système reproductible, contrôlé et observable.</li>
+<li><b>Q5.</b> La chaîne MLOps (DVC, MLflow, Prefect, CI, images immuables, Prometheus/Grafana, Evidently, labels différés) et l'architecture microservices rendent le système reproductible, contrôlé, observable et réplicable.</li>
 </ul>
 <p>Les perspectives principales sont les suivantes :</p>
 <ol>
@@ -453,7 +499,8 @@
 <li>passer à des intervalles conditionnels (CQR) pour mieux couvrir le haut de gamme ;</li>
 <li>valider par blocs géographiques ou temporels pour mesurer la généralisation à des villes nouvelles ;</li>
 <li>déclencher le réentraînement à partir de la MAE sur labels différés ;</li>
-<li>transposer le système à des données marocaines ouvertes, si une source autorisée existe.</li>
+<li>constituer le jeu marocain selon le protocole du pilote (§ 2.5) et entraîner le modèle en dirhams, la chaîne étant prête ;</li>
+<li>passer d'un déploiement Docker Compose à un orchestrateur (Kubernetes) pour répliquer automatiquement le service d'estimation selon la charge.</li>
 </ol>
 
 <h1><span class="num">CHAPITRE 11</span>Références</h1>
@@ -480,7 +527,7 @@ dvc repro                                  # ~2 min : download → validate → 
 python -m loyer.promote --version 1        # numéro donné par reports/candidate.json
 pytest -q && ruff check .
 cp .env.example .env                       # remplacer les secrets
-docker compose up -d --build               # ui :8501 · api :8000/docs · prometheus :9090 · grafana :3000
+docker compose up -d --build               # ui :8501 · passerelle :8000 (docs : /docs/auth, /docs/estimation, /docs/history) · prometheus :9090 · grafana :3000
 python scripts/load_test.py --n 400        # KPI K5
 python -m loyer.monitor                    # rapport de dérive reports/drift.html</pre>
 
@@ -491,10 +538,10 @@ python -m loyer.monitor                    # rapport de dérive reports/drift.ht
 <tr><td>Données</td><td>pandas 2.3.3, numpy 2.5.5, Pandera 0.36.0, DVC 3.67.1, py7zr</td></tr>
 <tr><td>Modèle</td><td>scikit-learn 1.9.1, SHAP 0.54.1, joblib 1.6.0</td></tr>
 <tr><td>MLOps</td><td>MLflow 3.18.0, Prefect 3.9.4, Evidently 0.7.23</td></tr>
-<tr><td>Service</td><td>FastAPI 0.150.0, Uvicorn 0.54.0, Pydantic 2.14.4, SQLAlchemy 2.1, Alembic 1.20, psycopg 3, PyJWT, argon2-cffi</td></tr>
+<tr><td>Service</td><td>Nginx 1.27 (passerelle), FastAPI 0.150.0, Uvicorn 0.54.0, Pydantic 2.14.4, httpx 0.29, SQLAlchemy 2.1, Alembic 1.20, psycopg 3, PyJWT, argon2-cffi</td></tr>
 <tr><td>Interface</td><td>Streamlit 1.68, Folium 0.20 / Leaflet</td></tr>
 <tr><td>Infra</td><td>Docker (python:3.12-slim), Compose, PostgreSQL 16, Prometheus 3.2.1, Grafana 11.6.0, GitHub Actions, GHCR</td></tr>
-<tr><td>Qualité</td><td>pytest 9.2.0 (25 tests), ruff</td></tr>
+<tr><td>Qualité</td><td>pytest 9.2.0 (32 tests), ruff</td></tr>
 </table>
 
 <h2><span class="num">C</span>Exemple de réponse de l'API</h2>

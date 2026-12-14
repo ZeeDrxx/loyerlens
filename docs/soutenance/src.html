@@ -94,7 +94,11 @@ code{font:.86em var(--mono);background:#EAE3D6;padding:1px 5px;border-radius:4px
 .guide p em{color:var(--brick);font-weight:700}
 
 /* stats */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:54px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:34px}
+.src{margin-top:34px;background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:16px 20px;box-shadow:6px 6px 0 var(--brick-l)}
+.src-g{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:10px}
+.src-g b{display:block;font:700 15.5px/1.25 var(--sans)}
+.src-g span{display:block;font-size:13.5px;color:var(--stone);margin-top:4px;line-height:1.4}
 .stat{border-top:3px solid var(--ink);padding-top:18px;font-size:16px;line-height:1.4;color:var(--stone)}
 .stat .big{font:700 60px/1 var(--mono);letter-spacing:-.04em;color:var(--ink);margin-bottom:14px}
 .stat b{color:var(--ink);font-weight:700;display:block;font-size:17.5px}
@@ -126,7 +130,7 @@ code{font:.86em var(--mono);background:#EAE3D6;padding:1px 5px;border-radius:4px
 .gl{font:600 15px var(--sans);fill:var(--ink)}
 .gs{font:12px var(--mono);fill:var(--stone)}
 .gt{font:700 12px var(--mono);fill:#fff}
-.ecarts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:6px}
+.ecarts{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:2px}
 .ec{border-top:3px solid var(--brick);padding-top:12px}
 .ec b{display:block;font:700 17px var(--sans)}
 .ec p{font-size:14.5px;color:var(--stone);margin-top:6px;line-height:1.42}
@@ -342,14 +346,22 @@ body.notes #notes{display:block}
 <section class="slide" data-title="Introduction · contexte">
   <div class="label">Introduction · Contexte</div>
   <h2>Un loyer se juge mal <em>sans points de comparaison</em></h2>
-  <p class="sub">Locataires et bailleurs fixent ou acceptent un prix à partir de quelques annonces vues au hasard, et le marché est très inégal d'une ville à l'autre.</p>
+  <p class="sub">On fixe ou on accepte un prix à partir de quelques annonces vues au hasard, sur un marché très inégal d'une ville à l'autre.</p>
   <div class="stats">
-    <div class="stat" data-a="up" style="animation-delay:.1s"><div class="big">84 343</div><b>annonces exploitables</b>sur 99 492 annonces publiques américaines (2019)</div>
+    <div class="stat" data-a="up" style="animation-delay:.1s"><div class="big">84 343</div><b>annonces exploitables</b>après contrôle et nettoyage des 99 492 annonces</div>
     <div class="stat" data-a="up" style="animation-delay:.2s"><div class="big">1 385 $</div><b>loyer médian</b>par mois, pour une surface médiane de 903 pi²</div>
     <div class="stat" data-a="up" style="animation-delay:.3s"><div class="big">× 7,6</div><b>d'écart de prix au pi²</b>entre le 1<sup>er</sup> et le 99<sup>e</sup> centile (0,63 à 4,75 $)</div>
     <div class="stat" data-a="up" style="animation-delay:.4s"><div class="big">2 975</div><b>villes</b>dans 51 États, de quelques annonces à plusieurs milliers</div>
   </div>
-  <div class="note" data-a="fade" style="animation-delay:.6s">Un chiffre seul ne suffit pas : il faut <em>une fourchette</em>, <em>des exemples proches</em>, <em>une explication</em>, et un aveu de doute quand le bien sort de l'ordinaire.</div>
+  <div class="src" data-a="fade" style="animation-delay:.6s">
+    <div class="k" style="color:var(--brick)">D'OÙ VIENNENT LES DONNÉES</div>
+    <div class="src-g">
+      <div><b>UCI Machine Learning Repository</b><span>« Apartment for Rent Classified », jeu n° 555, déposé le 25/12/2019</span></div>
+      <div><b>Annonces de location aux États-Unis</b><span>publiées du 07/12/2018 au 26/12/2019 · 99 492 lignes, 22 colonnes</span></div>
+      <div><b>Licence CC BY 4.0</b><span>DOI 10.24432/C5X623 · citée, jamais versionnée dans Git (DVC)</span></div>
+      <div><b>Pourquoi ce jeu</b><span>gros volume, coordonnées GPS, licence ouverte ; aucun équivalent marocain ouvert</span></div>
+    </div>
+  </div>
   <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
 </section>
 
@@ -405,13 +417,13 @@ body.notes #notes{display:block}
 <!-- ======================================================= 06 · gantt -->
 <section class="slide" data-title="I · Planning et écarts">
   <div class="label">I · Contexte et cadrage · Gestion de projet</div>
-  <h2>Prévu sur cinq semaines, <em>livré en avance</em></h2>
-  <svg width="1136" height="318" style="margin-top:20px;display:block" aria-hidden="true">
+  <h2>Prévu sur cinq semaines, <em>livré en avance</em>, puis ajusté</h2>
+  <svg width="1136" height="334" style="margin-top:14px;display:block" aria-hidden="true">
     <!-- axe : x = 190 + jour × 28 ; jour 0 = 23/11 -->
     <g class="gx">
       <text x="190" y="14">23/11</text><text x="386" y="14">30/11</text><text x="582" y="14">07/12</text><text x="778" y="14">14/12</text><text x="974" y="14">21/12</text><text x="1086" y="14">25/12</text>
     </g>
-    <g stroke="#D8D0C1"><path d="M190 24 V300"/><path d="M386 24 V300"/><path d="M582 24 V300"/><path d="M778 24 V300"/><path d="M974 24 V300"/><path d="M1086 24 V300"/></g>
+    <g stroke="#D8D0C1"><path d="M190 24 V330"/><path d="M386 24 V330"/><path d="M582 24 V330"/><path d="M778 24 V330"/><path d="M974 24 V330"/><path d="M1086 24 V330"/></g>
     <text class="k" x="0" y="46" style="font:600 11px var(--mono);fill:#A39D91;letter-spacing:.14em">PRÉVU</text>
     <g>
       <text class="gl" x="0" y="74">S1 · données, DVC</text>      <rect data-a="grow" x="190" y="58" width="140" height="22" rx="4" fill="#1A1D1F"/><text class="gt" x="198" y="73">v0.1</text>
@@ -424,12 +436,13 @@ body.notes #notes{display:block}
     <g>
       <text class="gl" x="0" y="266">Développement</text><rect data-a="grow" style="animation-delay:.6s" x="190" y="250" width="392" height="22" rx="4" fill="#B4472A"/><text class="gt" x="198" y="265">v1.0 · code, CI, images GHCR · 07/12</text>
       <text class="gl" x="0" y="296">Documents</text><rect data-a="grow" style="animation-delay:.8s" x="610" y="280" width="84" height="22" rx="4" fill="#E08A6C"/><text class="gs" x="736" y="295">rapport 08/12 · affiche, soutenance 11/12</text>
+          <text class="gl" x="0" y="326">Microservices</text><rect data-a="grow" style="animation-delay:1s" x="750" y="310" width="56" height="22" rx="4" fill="#2F5A86"/><text class="gs" x="818" y="325">passerelle + 3 services · 14/12</text>
     </g>
-    <g data-a="fade" style="animation-delay:1s"><path d="M722 24 V306" stroke="#B4472A" stroke-width="1.5" stroke-dasharray="3 3"/><text x="728" y="40" style="font:700 12px var(--mono);fill:#B4472A">12/12 · soutenance</text></g>
+    <g data-a="fade" style="animation-delay:1s"><path d="M722 24 V334" stroke="#B4472A" stroke-width="1.5" stroke-dasharray="3 3"/><text x="728" y="40" style="font:700 12px var(--mono);fill:#B4472A">12/12 · soutenance</text></g>
   </svg>
   <div class="ecarts" data-a="up" style="animation-delay:.9s">
     <div class="ec"><b>Règle de doute révisée</b><p>Les petites villes rendaient 28 % des cas « prudence » sans plus d'erreur (ratio 1,11). Diagnostic sur la validation, règle corrigée : ratio 1,78.</p></div>
-    <div class="ec"><b>Un seul worker API</b><p>Avec deux workers, chaque processus avait ses propres compteurs Prometheus. Un worker suffit : p95 = 166 ms.</p></div>
+    <div class="ec"><b>Passage en microservices</b><p>Demandé en soutenance : l'API unique devient passerelle + auth, estimation, historique. On réplique des conteneurs : p95 = 171 ms.</p></div>
     <div class="ec"><b>Nommage des images</b><p>GHCR refusait les noms imbriqués <code>loyerlens/api</code>. Un seul paquet, tags <code>api-&lt;sha&gt;</code> et <code>ui-&lt;sha&gt;</code>.</p></div>
   </div>
   <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
@@ -535,51 +548,54 @@ body.notes #notes{display:block}
 <!-- ======================================================= 11 · séquence -->
 <section class="slide" data-title="III · Séquence">
   <div class="label">III · Conception · Diagramme de séquence</div>
-  <h2 style="font-size:34px">Une estimation, <em>de la saisie à la base</em></h2>
+  <h2 style="font-size:34px">Une estimation <em>traverse trois services</em></h2>
   <svg class="uml" width="1136" height="520" style="margin-top:14px;display:block" aria-hidden="true">
     <defs><marker id="sq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1A1D1F"/></marker>
       <marker id="sr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#5E5A52" stroke-width="1.3"/></marker></defs>
-    <!-- têtes -->
     <g fill="#fff" stroke="#1A1D1F" stroke-width="1.5">
-      <rect x="10" y="0" width="140" height="38" rx="8"/><rect x="230" y="0" width="160" height="38" rx="8"/><rect x="470" y="0" width="170" height="38" rx="8" stroke="#B4472A" stroke-width="2"/>
-      <rect x="720" y="0" width="190" height="38" rx="8" stroke="#B4472A" stroke-width="2"/><rect x="990" y="0" width="140" height="38" rx="8"/>
+      <rect x="10" y="0" width="120" height="38" rx="8"/><rect x="190" y="0" width="120" height="38" rx="8"/>
+      <rect x="370" y="0" width="140" height="38" rx="8" fill="#1A1D1F"/>
+      <rect x="575" y="0" width="130" height="38" rx="8" stroke="#B4472A" stroke-width="2"/><rect x="785" y="0" width="130" height="38" rx="8" stroke="#B4472A" stroke-width="2"/>
+      <rect x="985" y="0" width="130" height="38" rx="8"/>
     </g>
     <g class="ut" text-anchor="middle" style="font-size:14.5px">
-      <text x="80" y="24">Utilisateur</text><text x="310" y="24">Streamlit</text><text x="555" y="24">API FastAPI</text><text x="815" y="24">RentEstimator</text><text x="1060" y="24">PostgreSQL</text>
+      <text x="70" y="24">Utilisateur</text><text x="250" y="24">Streamlit</text><text x="440" y="24" fill="#fff">Passerelle</text>
+      <text x="640" y="24">history</text><text x="850" y="24">estimation</text><text x="1050" y="24">PostgreSQL</text>
     </g>
-    <g stroke="#A39D91" stroke-width="1.2" stroke-dasharray="4 4"><path d="M80 38V512"/><path d="M310 38V512"/><path d="M555 38V512"/><path d="M815 38V512"/><path d="M1060 38V512"/></g>
-    <!-- activations -->
-    <g fill="#F2DCCF" stroke="#B4472A" stroke-width="1.2"><rect x="549" y="112" width="12" height="356"/><rect x="809" y="208" width="12" height="194"/></g>
-    <g fill="#EAE3D6" stroke="#1A1D1F" stroke-width="1"><rect x="304" y="62" width="12" height="430"/></g>
-    <!-- messages -->
+    <g stroke="#A39D91" stroke-width="1.2" stroke-dasharray="4 4"><path d="M70 38V512"/><path d="M250 38V512"/><path d="M440 38V512"/><path d="M640 38V512"/><path d="M850 38V512"/><path d="M1050 38V512"/></g>
+    <g fill="#EAE3D6" stroke="#1A1D1F" stroke-width="1"><rect x="244" y="62" width="12" height="414"/><rect x="434" y="98" width="12" height="352"/></g>
+    <g fill="#F2DCCF" stroke="#B4472A" stroke-width="1.2"><rect x="634" y="132" width="12" height="296"/><rect x="844" y="214" width="12" height="104"/></g>
     <g stroke="#1A1D1F" stroke-width="1.4" fill="none" marker-end="url(#sq)">
-      <path data-a="draw" d="M80 70 H300"/>
-      <path data-a="draw" style="animation-delay:.15s" d="M316 118 H545"/>
-      <path data-a="draw" style="animation-delay:.3s" d="M561 168 h40 v18 h-38"/>
-      <path data-a="draw" style="animation-delay:.45s" d="M561 214 H805"/>
-      <path data-a="draw" style="animation-delay:.6s" d="M821 246 h40 v16 h-38"/>
-      <path data-a="draw" style="animation-delay:.7s" d="M821 290 h40 v16 h-38"/>
-      <path data-a="draw" style="animation-delay:.8s" d="M821 334 h40 v16 h-38"/>
-      <path data-a="draw" style="animation-delay:1s" d="M561 422 H1056"/>
+      <path data-a="draw" d="M70 70 H240"/>
+      <path data-a="draw" style="animation-delay:.12s" d="M256 106 H430"/>
+      <path data-a="draw" style="animation-delay:.24s" d="M446 140 H630"/>
+      <path data-a="draw" style="animation-delay:.36s" d="M646 168 h34 v16 h-32"/>
+      <path data-a="draw" style="animation-delay:.48s" d="M646 222 H840"/>
+      <path data-a="draw" style="animation-delay:.6s" d="M856 250 h34 v16 h-32"/>
+      <path data-a="draw" style="animation-delay:.72s" d="M856 284 h34 v16 h-32"/>
+      <path data-a="draw" style="animation-delay:.9s" d="M646 352 H1046"/>
     </g>
     <g stroke="#5E5A52" stroke-width="1.3" fill="none" stroke-dasharray="6 4" marker-end="url(#sr)">
-      <path d="M809 396 H565"/><path d="M1060 446 H565"/><path d="M549 470 H320"/><path d="M304 492 H84"/>
+      <path d="M844 316 H650"/><path d="M1050 380 H650"/><path d="M634 420 H450"/><path d="M434 446 H260"/><path d="M244 472 H74"/>
     </g>
     <g class="um">
-      <text x="92" y="62">saisit le bien et valide</text>
-      <text x="328" y="110">POST /api/v1/estimations  (Bearer JWT)</text>
-      <text x="610" y="182">vérifie jeton, rôle, schéma → 422 si hors plage</text>
-      <text x="574" y="206">estimate(bien)</text>
-      <text x="870" y="258">loyer = exp(HGB(x)) · fourchette e^±q̂</text>
-      <text x="870" y="302">5 comparables (BallTree)</text>
-      <text x="870" y="346">SHAP 8 facteurs · niveau de fiabilité</text>
-      <text x="600" y="390" fill="#5E5A52">résultat</text>
-      <text x="600" y="414">INSERT estimation (+ version du modèle, latence)</text>
-      <text x="840" y="440" fill="#5E5A52">ok</text>
-      <text x="360" y="464" fill="#5E5A52">201 · JSON</text>
-      <text x="110" y="486" fill="#5E5A52">loyer, fourchette, carte, raisons</text>
+      <text x="82" y="62">saisit le bien</text>
+      <text x="264" y="98">POST /estimations + JWT</text>
+      <text x="456" y="132">route /api/v1/estimations</text>
+      <text x="690" y="180">jeton, schéma → 422</text>
+      <text x="656" y="214">POST /estimate (même jeton)</text>
+      <text x="898" y="262">HGB · fourchette e^±q̂</text>
+      <text x="898" y="296">SHAP · 5 voisins · fiabilité</text>
+      <text x="660" y="310" fill="#5E5A52">résultat + model_version</text>
+      <text x="680" y="344">INSERT dans loyerlens_history</text>
+      <text x="900" y="374" fill="#5E5A52">ok</text>
+      <text x="470" y="414" fill="#5E5A52">201 · JSON</text>
+      <text x="290" y="440" fill="#5E5A52">201 · JSON</text>
+      <text x="92" y="466" fill="#5E5A52">loyer, fourchette, carte, raisons</text>
     </g>
-    <g data-a="fade" style="animation-delay:1.2s"><rect x="880" y="468" width="250" height="40" rx="8" fill="#fff" stroke="#D8D0C1"/><text class="us" x="894" y="493">p95 mesurée : 166 ms (cible 300)</text></g>
+    <g data-a="fade" style="animation-delay:1.2s"><rect x="760" y="440" width="370" height="66" rx="8" fill="#fff" stroke="#D8D0C1"/>
+      <text class="us" x="776" y="464">estimation : sans état, sans base, réplicable</text>
+      <text class="us" x="776" y="486">p95 mesurée via la passerelle : 171 ms (cible 300)</text></g>
   </svg>
   <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
 </section>
@@ -587,22 +603,22 @@ body.notes #notes{display:block}
 <!-- ======================================================= 12 · classes -->
 <section class="slide" data-title="III · Classes">
   <div class="label">III · Conception · Diagramme de classes</div>
-  <h2 style="font-size:34px">Des données persistées <em>et un modèle figé</em></h2>
+  <h2 style="font-size:34px">Une base par service, <em>un modèle figé</em></h2>
   <svg class="uml" width="1136" height="520" style="margin-top:12px;display:block" aria-hidden="true" data-a="fade">
     <defs><marker id="dia" viewBox="0 0 14 10" refX="0" refY="5" markerWidth="14" markerHeight="10" orient="auto"><path d="M0,5 L7,0 L14,5 L7,10 z" fill="#1A1D1F"/></marker>
       <marker id="dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#5E5A52" stroke-width="1.3"/></marker></defs>
-    <text class="ug" x="0" y="12">PERSISTÉ · POSTGRESQL (SQLALCHEMY + ALEMBIC)</text>
-    <text class="ug" x="640" y="12">EN MÉMOIRE · BUNDLE JOBLIB DU CHAMPION</text>
+    <text class="ug" x="0" y="12">SERVICE AUTH · BASE loyerlens_auth</text>
+    <text class="ug" x="640" y="12">SERVICE ESTIMATION · EN MÉMOIRE, SANS BASE</text>
     <!-- User -->
     <g><rect x="0" y="26" width="250" height="196" rx="8" fill="#fff" stroke="#1A1D1F" stroke-width="1.5"/><path d="M0 60H250M0 166H250" stroke="#1A1D1F"/>
       <text class="ut" x="125" y="49" text-anchor="middle">User</text>
       <text class="um" x="12" y="82">id : UUID</text><text class="um" x="12" y="100">email : str (unique)</text><text class="um" x="12" y="118">password_hash : argon2</text><text class="um" x="12" y="136">role : utilisateur / analyste / admin</text><text class="um" x="12" y="154">consent_at : datetime</text>
-      <text class="um" x="12" y="188">+ supprimer() : cascade</text><text class="um" x="12" y="206">+ changer_role(role)</text></g>
+      <text class="um" x="12" y="188">+ supprimer() → purge history</text><text class="um" x="12" y="206">+ changer_role(role)</text></g>
     <!-- Estimation -->
-    <g><rect x="0" y="282" width="290" height="234" rx="8" fill="#fff" stroke="#B4472A" stroke-width="2"/><path d="M0 316H290M0 480H290" stroke="#B4472A"/>
+    <g transform="translate(0,6)"><rect x="0" y="282" width="290" height="228" rx="8" fill="#fff" stroke="#B4472A" stroke-width="2"/><path d="M0 316H290M0 476H290" stroke="#B4472A"/>
       <text class="ut" x="145" y="305" text-anchor="middle">Estimation</text>
       <text class="um" x="12" y="338">id, user_id, created_at</text><text class="um" x="12" y="356">model_version : str</text><text class="um" x="12" y="374">zone, state</text><text class="um" x="12" y="392">inputs : JSON</text><text class="um" x="12" y="410">loyer_estime : float</text><text class="um" x="12" y="428">borne_basse, borne_haute</text><text class="um" x="12" y="446">fiabilite : str</text><text class="um" x="12" y="464">details : JSON · latency_ms</text>
-      <text class="um" x="12" y="502">+ to_out() : EstimationOut</text></g>
+      <text class="um" x="12" y="498">+ to_out() : EstimationOut</text></g>
     <!-- Feedback -->
     <g><rect x="360" y="330" width="230" height="140" rx="8" fill="#fff" stroke="#1A1D1F" stroke-width="1.5"/><path d="M360 364H590M360 452H590" stroke="#1A1D1F"/>
       <text class="ut" x="475" y="353" text-anchor="middle">Feedback</text>
@@ -625,14 +641,15 @@ body.notes #notes{display:block}
     </g>
     <!-- relations -->
     <g stroke="#1A1D1F" stroke-width="1.4" fill="none">
-      <path d="M125 222 V280" marker-start="url(#dia)"/><path d="M290 400 H358" marker-start="url(#dia)"/>
+      <path d="M290 400 H358" marker-start="url(#dia)"/>
       <path d="M715 222 V288" marker-start="url(#dia)"/><path d="M885 222 V288" marker-start="url(#dia)"/><path d="M915 222 Q 1058 240 1058 288" marker-start="url(#dia)"/>
     </g>
-    <g class="us"><text x="134" y="238">1</text><text x="134" y="276">0..*</text><text x="298" y="392">1</text><text x="330" y="392">0..1</text></g>
+    <path d="M125 222 V266" stroke="#5E5A52" stroke-width="1.4" stroke-dasharray="6 4" fill="none"/><text class="ug" x="0" y="278" style="fill:#B4472A">SERVICE HISTORY · BASE loyerlens_history</text>
+    <g class="us"><text x="134" y="238">1</text><text x="134" y="262">0..*</text><text x="150" y="250" style="fill:#B4472A">user_id : référence, sans clé étrangère</text><text x="298" y="392">1</text><text x="330" y="392">0..1</text></g>
     <path d="M300 300 Q 470 250 636 150" stroke="#5E5A52" stroke-width="1.3" fill="none" stroke-dasharray="6 4" marker-end="url(#dep)"/>
     <text class="us" x="420" y="236">«produit par» · model_version</text>
     <rect x="640" y="420" width="496" height="94" rx="8" fill="#FBF8F2" stroke="#D8D0C1"/>
-    <text class="um" x="656" y="446">Suppression du compte → estimations → feedback, en cascade (loi 09-08).</text>
+    <text class="um" x="656" y="446">Suppression : auth appelle history /internal (jeton interne).</text>
     <text class="um" x="656" y="470">Chaque estimation garde la version du modèle qui l'a produite :</text>
     <text class="um" x="656" y="490">la MAE réelle se calcule par version.</text>
   </svg>
@@ -655,18 +672,18 @@ body.notes #notes{display:block}
       <div class="ti"><img src="{{IMG:icons/si-mlflow.svg}}" alt=""><div>MLflow<small>suivi et registre</small></div></div>
       <div class="ti"><img src="{{IMG:icons/si-prefect.svg}}" alt=""><div>Prefect<small>flux d'entraînement</small></div></div>
       <div class="ti"><img src="{{IMG:icons/evidently.png}}" alt=""><div>Evidently<small>dérive des saisies</small></div></div>
-      <div class="ti"><img src="{{IMG:icons/pytest.svg}}" alt=""><div>pytest · ruff<small>25 tests, lint</small></div></div></div>
+      <div class="ti"><img src="{{IMG:icons/pytest.svg}}" alt=""><div>pytest · ruff<small>32 tests, lint</small></div></div></div>
     <div class="tg" data-a="up" style="animation-delay:.2s"><div class="k">SERVICE</div>
-      <div class="ti"><img src="{{IMG:icons/fastapi.svg}}" alt=""><div>FastAPI<small>API REST, OpenAPI</small></div></div>
-      <div class="ti"><img src="{{IMG:icons/si-pydantic.svg}}" alt=""><div>Pydantic<small>validation des entrées</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/fastapi.svg}}" alt=""><div>FastAPI · Pydantic<small>3 microservices</small></div></div>
+      <div class="ti"><span class="bx">NGX</span><div>Nginx<small>passerelle, routage</small></div></div>
       <div class="ti"><img src="{{IMG:icons/si-jsonwebtokens.svg}}" alt=""><div>JWT · argon2<small>authentification</small></div></div>
       <div class="ti"><img src="{{IMG:icons/postgresql.svg}}" alt=""><div>PostgreSQL 16<small>SQLAlchemy, Alembic</small></div></div>
       <div class="ti"><img src="{{IMG:icons/streamlit.svg}}" alt=""><div>Streamlit · Folium<small>interface et carte</small></div></div></div>
     <div class="tg" data-a="up" style="animation-delay:.3s"><div class="k">LIVRAISON ET SUIVI</div>
-      <div class="ti"><img src="{{IMG:icons/docker.svg}}" alt=""><div>Docker Compose<small>5 services</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/docker.svg}}" alt=""><div>Docker Compose<small>8 conteneurs, --scale</small></div></div>
       <div class="ti"><img src="{{IMG:icons/githubactions.svg}}" alt=""><div>GitHub Actions<small>CI/CD</small></div></div>
       <div class="ti"><img src="{{IMG:icons/github.svg}}" alt=""><div>GHCR<small>images taguées par SHA</small></div></div>
-      <div class="ti"><img src="{{IMG:icons/prometheus.svg}}" alt=""><div>Prometheus<small>métriques, 3 alertes</small></div></div>
+      <div class="ti"><img src="{{IMG:icons/prometheus.svg}}" alt=""><div>Prometheus<small>découverte DNS, 4 alertes</small></div></div>
       <div class="ti"><img src="{{IMG:icons/grafana.svg}}" alt=""><div>Grafana<small>tableau de bord</small></div></div></div>
   </div>
   <div class="envl" data-a="fade" style="animation-delay:.5s"><span><b>POSTE</b>Windows 11 · VS Code · Docker Desktop</span><span><b>DÉPÔT</b>github.com/ZeeDrxx/loyerlens</span><span><b>DONNÉES</b>UCI · CC BY 4.0</span></div>
@@ -675,35 +692,42 @@ body.notes #notes{display:block}
 
 <!-- ======================================================= 14 · architecture -->
 <section class="slide" data-title="IV · Architecture">
-  <div class="label">IV · Réalisation · Architecture</div>
-  <h2 style="font-size:34px">Hors ligne on <em>construit</em>, en ligne on <em>sert</em></h2>
-  <div style="position:absolute;left:72px;top:150px;width:1136px;height:500px">
-    <svg width="1136" height="500" style="position:absolute;left:0;top:0" aria-hidden="true">
+  <div class="label">IV · Réalisation · Architecture microservices</div>
+  <h2 style="font-size:34px">Hors ligne on <em>construit</em>, en ligne <em>trois services</em> répondent</h2>
+  <div style="position:absolute;left:72px;top:150px;width:1136px;height:510px">
+    <svg width="1136" height="510" style="position:absolute;left:0;top:0" aria-hidden="true">
       <defs><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1A1D1F"/></marker>
         <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B4472A"/></marker></defs>
       <g stroke="#1A1D1F" stroke-width="1.5" fill="none" marker-end="url(#aa)">
         <path data-a="draw" d="M180 84 H214"/>
         <path data-a="draw" style="animation-delay:.2s" d="M420 84 H454"/>
-        <path data-a="draw" style="animation-delay:.6s" d="M930 160 V196"/>
-        <path data-a="draw" style="animation-delay:.7s" d="M930 312 V346"/>
+        <path data-a="draw" style="animation-delay:.6s" d="M930 92 V108"/>
+        <path data-a="draw" style="animation-delay:.7s" d="M870 172 V194"/>
+        <path data-a="draw" style="animation-delay:.7s" d="M990 172 V194"/>
+        <path data-a="draw" style="animation-delay:.9s" d="M918 290 L946 312"/>
+        <path data-a="draw" style="animation-delay:.9s" d="M990 290 V312"/>
       </g>
       <g stroke="#B4472A" stroke-width="2" fill="none" marker-end="url(#ab)">
-        <path data-a="draw" style="animation-delay:.4s" d="M660 84 H694 V250 H808"/>
+        <path data-a="draw" style="animation-delay:.4s" d="M660 84 H694 V378 H808"/>
+        <path data-a="draw" style="animation-delay:.8s" d="M870 290 V312"/>
       </g>
-      <path d="M808 440 H560 Q 520 440 520 400 V176" stroke="#B4472A" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#ab)" data-a="fade" style="animation-delay:1s"/>
+      <path d="M992 446 V476 H560 Q 520 476 520 436 V176" stroke="#B4472A" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#ab)" data-a="fade" style="animation-delay:1s"/>
       <path d="M318 150 V320" stroke="#A39D91" stroke-width="1.3" stroke-dasharray="4 4" fill="none"/>
     </svg>
-    <div class="zone" style="left:0;top:0">01 · SOURCE</div><div class="zone" style="left:216px;top:0">02 · CHAÎNE HORS LIGNE</div><div class="zone" style="left:810px;top:0">03 · SERVICE</div>
+    <div class="zone" style="left:0;top:0">01 · SOURCE</div><div class="zone" style="left:216px;top:0">02 · CHAÎNE HORS LIGNE</div><div class="zone" style="left:810px;top:0">03 · MICROSERVICES</div>
     <div class="ab" style="left:0;top:24px;width:180px;height:152px" data-a="up"><div class="k">DONNÉES · UCI</div><div class="h"><b>Apartment for Rent<small>99 492 annonces<br>CC BY 4.0</small></b></div><ul><li>téléchargé par DVC, hors Git</li></ul></div>
     <div class="ab" style="left:216px;top:24px;width:204px;height:126px" data-a="up" style="animation-delay:.1s"><div class="k">PIPELINE</div><div class="h"><img src="{{IMG:icons/si-dvc.svg}}" alt=""><b>DVC · Pandera<small>download → validate → clean</small></b></div><ul><li>84 343 lignes, empreinte SHA-256</li></ul></div>
     <div class="ab hl" style="left:456px;top:24px;width:204px;height:152px" data-a="up" style="animation-delay:.2s"><div class="k">ENTRAÎNEMENT</div><div class="h"><img src="{{IMG:icons/si-mlflow.svg}}" alt=""><b>train → evaluate<small>MLflow · Prefect</small></b></div><ul><li>3 candidats + référence</li><li>test ouvert une fois</li><li>tag <code>quality_gate</code></li></ul></div>
-    <div class="atag" style="left:700px;top:62px">promote</div>
-    <div class="ab soft" style="left:216px;top:320px;width:280px;height:160px" data-a="up" style="animation-delay:.3s"><div class="k">CI/CD · À CHAQUE PUSH SUR MAIN</div><div class="h"><img src="{{IMG:icons/githubactions.svg}}" alt=""><b>GitHub Actions<small>ruff · pytest · dvc repro</small></b></div><ul><li>build + test de fumée + test de charge</li><li>images <code>api-&lt;sha&gt;</code>, <code>ui-&lt;sha&gt;</code> sur GHCR</li><li>retour arrière = image précédente</li></ul></div>
-    <div class="ab" style="left:810px;top:24px;width:240px;height:136px" data-a="up" style="animation-delay:.4s"><div class="k">INTERFACE · :8501</div><div class="h"><img src="{{IMG:icons/streamlit.svg}}" alt=""><b>Streamlit<small>Folium / Leaflet</small></b></div><ul><li>estimer, historique, vue analyste</li></ul></div>
-    <div class="ab hl" style="left:810px;top:198px;width:240px;height:114px" data-a="up" style="animation-delay:.5s"><div class="k">API · :8000</div><div class="h"><img src="{{IMG:icons/fastapi.svg}}" alt=""><b>FastAPI + bundle<small>JWT · rôles · /metrics</small></b></div><ul><li>champion figé dans l'image</li></ul></div>
-    <div class="ab" style="left:810px;top:348px;width:240px;height:112px" data-a="up" style="animation-delay:.6s"><div class="k">BASE</div><div class="h"><img src="{{IMG:icons/postgresql.svg}}" alt=""><b>PostgreSQL 16<small>users · estimations · feedback</small></b></div></div>
-    <div class="ab" style="left:1070px;top:198px;width:66px;height:262px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:14px" data-a="up" style="animation-delay:.7s"><div class="k" style="writing-mode:vertical-rl;transform:rotate(180deg)">SUPERVISION</div><img src="{{IMG:icons/prometheus.svg}}" style="width:30px" alt=""><img src="{{IMG:icons/grafana.svg}}" style="width:30px" alt=""><img src="{{IMG:icons/evidently.png}}" style="width:30px" alt=""></div>
-    <div class="atag" style="left:540px;top:432px">loyers réels → MAE par version</div>
+    <div class="atag" style="left:700px;top:350px">image</div>
+    <div class="ab soft" style="left:216px;top:320px;width:280px;height:136px" data-a="up" style="animation-delay:.3s"><div class="k">CI/CD · À CHAQUE PUSH SUR MAIN</div><div class="h"><img src="{{IMG:icons/githubactions.svg}}" alt=""><b>GitHub Actions<small>ruff · pytest · dvc repro</small></b></div><ul><li>une image par service, test de la pile</li><li>tags <code>estimation-&lt;sha&gt;</code>… sur GHCR</li></ul></div>
+    <div class="ab" style="left:810px;top:24px;width:240px;height:68px;padding:10px 14px" data-a="up" style="animation-delay:.4s"><div class="h" style="margin:0"><img src="{{IMG:icons/streamlit.svg}}" alt=""><b>Streamlit · :8501<small>interface</small></b></div></div>
+    <div class="ab" style="left:810px;top:108px;width:240px;height:64px;padding:10px 14px;background:#1A1D1F;border-color:#1A1D1F;color:#fff" data-a="up" style="animation-delay:.5s"><div class="h" style="margin:0"><b>Passerelle Nginx · :8000<small style="color:#C9C3B8">routage, débit limité</small></b></div></div>
+    <div class="ab" style="left:810px;top:194px;width:116px;height:96px;padding:10px 12px" data-a="up" style="animation-delay:.6s"><div class="k">HISTORY</div><div class="h"><img src="{{IMG:icons/fastapi.svg}}" alt="" style="height:20px"><b style="font-size:14px">historique</b></div><ul><li>retours</li><li>analyses</li></ul></div>
+    <div class="ab" style="left:934px;top:194px;width:116px;height:96px;padding:10px 12px" data-a="up" style="animation-delay:.6s"><div class="k">AUTH</div><div class="h"><img src="{{IMG:icons/si-jsonwebtokens.svg}}" alt="" style="height:20px"><b style="font-size:14px">comptes</b></div><ul><li>JWT, rôles</li></ul></div>
+    <div class="ab hl" style="left:810px;top:312px;width:116px;height:134px;padding:10px 12px" data-a="up" style="animation-delay:.7s"><div class="k">ESTIMATION</div><div class="h"><img src="{{IMG:icons/fastapi.svg}}" alt="" style="height:20px"><b style="font-size:15px">modèle</b></div><ul><li>sans état</li><li>× N répliques</li></ul></div>
+    <div class="ab" style="left:934px;top:312px;width:116px;height:134px;padding:10px 12px" data-a="up" style="animation-delay:.7s"><div class="k">POSTGRESQL</div><div class="h"><img src="{{IMG:icons/postgresql.svg}}" alt="" style="height:20px"><b style="font-size:15px">2 bases</b></div><ul><li>…_auth</li><li>…_history</li></ul></div>
+    <div class="ab" style="left:1070px;top:108px;width:66px;height:338px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:14px" data-a="up" style="animation-delay:.8s"><div class="k" style="writing-mode:vertical-rl;transform:rotate(180deg)">SUPERVISION · /metrics</div><img src="{{IMG:icons/prometheus.svg}}" style="width:30px" alt=""><img src="{{IMG:icons/grafana.svg}}" style="width:30px" alt=""><img src="{{IMG:icons/evidently.png}}" style="width:30px" alt=""></div>
+    <div class="atag" style="left:560px;top:466px">loyers réels → MAE par version</div>
   </div>
   <div class="foot"><span class="wm">{{MARK:18}}<span>Loyer<i>Lens</i></span></span><span class="pg"></span></div>
 </section>
@@ -789,7 +813,7 @@ body.notes #notes{display:block}
       <div class="big3">
         <div class="b3"><div class="v ok">0,53</div><p>ratio MAE · objectif ≤ 0,80</p></div>
         <div class="b3"><div class="v ok">80,2 %</div><p>couverture · objectif 75–85 %</p></div>
-        <div class="b3"><div class="v ok">166 ms</div><p>latence p95 · objectif &lt; 300</p></div>
+        <div class="b3"><div class="v ok">171 ms</div><p>latence p95 via la passerelle · objectif &lt; 300</p></div>
       </div>
     </div>
     <div>
@@ -817,16 +841,16 @@ body.notes #notes{display:block}
   <div class="label">Conclusion · Bilan, limites et perspectives</div>
   <h2>Les objectifs sont tenus, <em>les limites sont connues</em></h2>
   <div class="concl">
-    <div class="cc" data-a="up"><div class="k">BILAN</div><ul><li>MAE divisée par deux face à la référence</li><li>fourchette conforme à ce qu'elle annonce</li><li>doute utile : les cas signalés sont ceux où l'on se trompe</li><li>application complète, reproductible, supervisée</li></ul></div>
+    <div class="cc" data-a="up"><div class="k">BILAN</div><ul><li>MAE divisée par deux face à la référence</li><li>fourchette conforme à ce qu'elle annonce</li><li>doute utile : les cas signalés sont ceux où l'on se trompe</li><li>microservices réplicables, reproductibles, supervisés</li></ul></div>
     <div class="cc" data-a="up" style="animation-delay:.1s"><div class="k">COMPÉTENCES ACQUISES</div><ul><li>prédiction conforme et explicabilité</li><li>chaîne MLOps : DVC, MLflow, porte qualité</li><li>API sécurisée, rôles, loi 09-08</li><li>CI/CD, conteneurs, supervision</li></ul></div>
-    <div class="cc" data-a="up" style="animation-delay:.2s"><div class="k">LIMITES</div><ul><li>annonces US de 2019, pas des baux signés</li><li>erreur forte sur le luxe et les zones rares</li><li>loyers réels simulés : couverture en ligne 74,7 %</li><li>déploiement local, un seul worker</li></ul></div>
+    <div class="cc" data-a="up" style="animation-delay:.2s"><div class="k">LIMITES</div><ul><li>annonces US de 2019, pas des baux signés</li><li>erreur forte sur le luxe et les zones rares</li><li>loyers réels simulés : couverture en ligne 74,7 %</li><li>déploiement local (Compose), pas d'orchestrateur</li></ul></div>
   </div>
   <div class="road">
     <svg width="1136" height="60" style="position:absolute;left:0;top:0" aria-hidden="true">
       <path data-a="draw" d="M10 30 C 200 6, 360 54, 560 30 S 900 8, 1126 30" stroke="#B4472A" stroke-width="2" fill="none"/>
       <circle cx="10" cy="30" r="8" fill="#F3EEE4" stroke="#1A1D1F" stroke-width="2"/><circle cx="400" cy="34" r="8" fill="#F3EEE4" stroke="#1A1D1F" stroke-width="2"/><circle cx="790" cy="22" r="8" fill="#B4472A"/>
     </svg>
-    <div class="rs" style="left:0" data-a="up" style="animation-delay:.3s"><div class="y">PERSPECTIVE 1</div><b>Données marocaines</b><p>annonces Avito, Mubawab, avec accord des sources</p></div>
+    <div class="rs" style="left:0" data-a="up" style="animation-delay:.3s"><div class="y">PERSPECTIVE 1</div><b>Pilote Maroc, chaîne prête</b><p>contrat, protocole et modèle en MAD ; reste à collecter 300 à 1 000 annonces</p></div>
     <div class="rs" style="left:390px" data-a="up" style="animation-delay:.4s"><div class="y">PERSPECTIVE 2</div><b>Fourchette conditionnelle</b><p>CQR ou calibration par groupe de biens</p></div>
     <div class="rs" style="left:780px" data-a="up" style="animation-delay:.5s"><div class="y">PERSPECTIVE 3</div><b>Réentraînement planifié</b><p>déclenché par la MAE réelle, pas par la seule dérive</p></div>
   </div>
@@ -864,23 +888,23 @@ body.notes #notes{display:block}
 const NOTES = [
   "Bonjour. Nous présentons LoyerLens : une application qui estime le loyer d'un logement, donne une fourchette, montre cinq biens comparables, explique ses facteurs et dit quand elle doute.",
   "Six temps, selon la structure demandée : introduction, cadrage, besoins, conception, réalisation, conclusion. Une question guide tout le projet.",
-  "Le contexte : on juge un loyer à partir de quelques annonces. Nos données : 84 343 annonces américaines, un loyer médian de 1 385 dollars, et un prix au pied carré qui varie de 1 à 7,6 entre les centiles extrêmes.",
+  "Le contexte, et d'où viennent les données : le jeu public « Apartment for Rent Classified » de l'UCI, sous licence CC BY 4.0, des annonces américaines de décembre 2018 à décembre 2019. Nous l'avons choisi pour son volume, ses coordonnées GPS et sa licence ; il n'existe pas d'équivalent marocain ouvert.",
   "La problématique, et cinq objectifs chiffrés que nous avons fixés avant de toucher au jeu de test.",
   "Le cadre : un projet du module, sujet 14. Même trinôme que ChurnLite ; chacun porte une partie, l'intégration est faite ensemble.",
-  "Prévu sur cinq semaines, livré en avance : la v1.0 est taguée le 7 décembre. Trois ajustements expliquent les écarts : la règle de doute, le nombre de workers et le nommage des images.",
+  "Prévu sur cinq semaines, livré en avance : la v1.0 est taguée le 7 décembre. Après la soutenance, nous avons découpé l'API en microservices, comme demandé par le jury.",
   "Ce qui existe aujourd'hui, et ce que LoyerLens ajoute à chaque fois, avec le chiffre qui le prouve.",
   "Les besoins fonctionnels par profil. L'analyste hérite de l'utilisateur, l'administrateur de l'analyste.",
   "Les besoins non fonctionnels : sécurité, performance, fiabilité, ergonomie, chacun avec sa mesure.",
   "Le diagramme de cas d'utilisation. Estimer un loyer inclut toujours les comparables et l'explication.",
-  "Le scénario principal : la requête passe par l'API, qui contrôle le jeton et le schéma, appelle l'estimateur, enregistre le résultat avec la version du modèle, puis répond.",
-  "À gauche ce qui est stocké, à droite ce qui est chargé en mémoire. Chaque estimation garde la version du modèle qui l'a produite.",
+  "Le scénario principal : la passerelle envoie la requête au service historique, qui contrôle le jeton et le schéma, appelle le service d'estimation avec le même jeton, enregistre le résultat avec la version du modèle, puis répond.",
+  "Chaque service a ses données : les comptes dans la base auth, les estimations dans la base history, sans clé étrangère entre elles. Le service d'estimation n'a pas de base.",
   "Les technologies, par couche. Tout est open source.",
-  "L'architecture : hors ligne, DVC et MLflow produisent un modèle contrôlé ; il est figé dans l'image de l'API. Les loyers réels reviennent en base et mesurent la qualité par version.",
+  "L'architecture : hors ligne, DVC et MLflow produisent un modèle contrôlé, figé dans l'image du service d'estimation. En ligne, une passerelle Nginx route vers trois services ; l'estimation, sans état, se réplique. Les loyers réels mesurent la qualité par version.",
   "Le composant intelligent : un gradient boosting, puis quatre garde-fous. Nous avons écarté un modèle plus gros parce que son explication était quatre fois plus lente.",
   "Les interfaces : la connexion, puis l'écran d'estimation.",
   "Les modules métier : comparables et facteurs pour l'utilisateur, vue de qualité pour l'analyste.",
   "Les résultats sur le test, ouvert une seule fois : deux fois moins d'erreur que la référence, une fourchette qui couvre 80,2 %, et des signaux de doute qui isolent bien les grosses erreurs.",
-  "Le bilan, les compétences acquises, les limites, et trois perspectives.",
+  "Le bilan, les compétences acquises, les limites, et trois perspectives, dont le pilote Maroc : la chaîne est prête, il reste à collecter les annonces.",
   "Merci. Place à la démonstration et à vos questions."
 ];
 const slides=[...document.querySelectorAll('.slide')];let i=0,pw=null,t0=null;

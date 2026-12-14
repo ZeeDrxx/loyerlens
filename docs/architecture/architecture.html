@@ -61,12 +61,12 @@
 <body>
 
 <!-- ======================================================== en-tête -->
-<div class="abs kicker" style="left:36px;top:30px">Architecture · application livrée (v1.0)</div>
-<div class="abs kicker" style="right:36px;top:30px">11 / 12 / 2026</div>
+<div class="abs kicker" style="left:36px;top:30px">Architecture · microservices (v2.0)</div>
+<div class="abs kicker" style="right:36px;top:30px">14 / 12 / 2026</div>
 <h1 class="abs" style="left:36px;top:48px">Architecture de LoyerLens</h1>
 <p class="abs lede" style="left:36px;top:86px">
-  Estimer un loyer, le situer dans un intervalle, le comparer à des biens proches et l'expliquer. Une chaîne hors ligne
-  reproductible produit un modèle contrôlé, figé dans une image Docker, servi par une API sécurisée ; les loyers réels mesurent la qualité en production.
+  Une chaîne hors ligne reproductible produit un modèle contrôlé. En ligne, une passerelle route vers trois microservices
+  (comptes, estimation, historique), chacun avec son image et sa base ; l'estimation, sans état, se réplique.
 </p>
 <div class="abs" style="right:36px;top:50px;display:flex;align-items:center;gap:8px">
   <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
@@ -82,7 +82,7 @@
 <div class="abs sec" style="left:36px;top:136px">01 · Source</div>
 <div class="abs sec" style="left:236px;top:136px">02 · Chaîne hors ligne</div>
 <div class="abs sec" style="left:566px;top:136px">03 · Composant intelligent</div>
-<div class="abs sec" style="left:846px;top:136px">04 · Service</div>
+<div class="abs sec" style="left:846px;top:136px">04 · Microservices</div>
 
 <!-- ======================================================== 01 source -->
 <div class="box" style="left:36px;top:154px;width:170px;height:150px">
@@ -120,7 +120,7 @@
 
 <!-- ======================================================== 03 composant intelligent -->
 <div class="box hl" style="left:566px;top:154px;width:250px;height:280px">
-  <div class="t"><span class="logos"><img src="../assets/icons/scikitlearn.svg" alt="sklearn"></span><div>Bundle champion · 13 Mo<small>joblib · figé dans l'image API</small></div></div>
+  <div class="t"><span class="logos"><img src="../assets/icons/scikitlearn.svg" alt="sklearn"></span><div>Bundle champion · 13 Mo<small>joblib · figé dans l'image estimation</small></div></div>
   <div style="margin-top:6px">
     <div class="mod"><b>HistGradientBoosting</b><span>cible log(loyer) · 21 variables · 1 500 arbres</span></div>
     <div class="mod"><b>Référence prix/pi²</b><span>médiane ville (n ≥ 30) → État → pays</span></div>
@@ -132,29 +132,39 @@
   </div>
 </div>
 
-<!-- ======================================================== 04 service -->
-<div class="box" style="left:846px;top:154px;width:241px;height:74px">
+<!-- ======================================================== 04 microservices -->
+<div class="box" style="left:846px;top:154px;width:241px;height:40px;padding:6px 10px">
   <div class="t"><span class="logos"><img src="../assets/icons/streamlit.svg" alt="streamlit"><img src="../assets/icons/si-leaflet.svg" alt="leaflet"></span><div>Interface Streamlit<small>:8501 · Folium / Leaflet</small></div></div>
-  <p class="d m">Estimer · Résultat · Historique · Vue analyste</p>
 </div>
-<div class="box hl" style="left:846px;top:246px;width:241px;height:104px">
-  <div class="t"><span class="logos"><img src="../assets/icons/fastapi.svg" alt="fastapi"><img src="../assets/icons/si-pydantic.svg" alt="pydantic"></span><div>API FastAPI<small>:8000 · OpenAPI /docs</small></div></div>
-  <ul class="m"><li>POST /estimations · /feedback</li><li>JWT 30 min · argon2 · 3 rôles</li><li>entrées invalides → 422</li><li>/health · /ready · /metrics</li></ul>
+<div class="box" style="left:846px;top:206px;width:241px;height:44px;padding:6px 10px;background:#0E0E0E;color:#fff;border-color:#0E0E0E">
+  <div class="t"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F6E2D8" stroke-width="2"><path d="M4 12h16M12 4l8 8-8 8"/></svg><div>Passerelle Nginx · :8000<small style="color:#CFCBBF">routage · débit limité</small></div></div>
 </div>
-<div class="box" style="left:846px;top:368px;width:241px;height:66px">
-  <div class="t"><span class="logos"><img src="../assets/icons/postgresql.svg" alt="postgresql"><img src="../assets/icons/sqlalchemy.svg" alt="sqlalchemy"></span><div>PostgreSQL 16<small>SQLAlchemy · Alembic</small></div></div>
-  <p class="d m">users · estimations (+ version) · feedback</p>
+<div class="box" style="left:846px;top:264px;width:117px;height:58px;padding:6px 8px">
+  <div class="t" style="font-size:11px"><span class="logos"><img src="../assets/icons/fastapi.svg" alt="fastapi" style="width:18px;height:18px"></span><div>history<small>historique</small></div></div>
+  <p class="m muted" style="margin-top:3px">retours · analyses</p>
+</div>
+<div class="box" style="left:970px;top:264px;width:117px;height:58px;padding:6px 8px">
+  <div class="t" style="font-size:11px"><span class="logos"><img src="../assets/icons/si-jsonwebtokens.svg" alt="jwt" style="width:18px;height:18px"></span><div>auth<small>JWT · rôles</small></div></div>
+  <p class="m muted" style="margin-top:3px">argon2 · effacement</p>
+</div>
+<div class="box hl" style="left:846px;top:336px;width:117px;height:98px;padding:6px 8px">
+  <div class="t" style="font-size:11px"><span class="logos"><img src="../assets/icons/fastapi.svg" alt="fastapi" style="width:18px;height:18px"></span><div>estimation<small>sans état · ×N</small></div></div>
+  <ul class="m" style="margin-top:3px"><li>modèle figé</li><li>SHAP, voisins</li><li>--scale 3</li></ul>
+</div>
+<div class="box" style="left:970px;top:336px;width:117px;height:98px;padding:6px 8px">
+  <div class="t" style="font-size:11px"><span class="logos"><img src="../assets/icons/postgresql.svg" alt="postgresql" style="width:18px;height:18px"></span><div>PostgreSQL<small>2 bases</small></div></div>
+  <ul class="m" style="margin-top:3px"><li>…_auth</li><li>…_history</li><li>Alembic</li></ul>
 </div>
 
 <!-- ======================================================== 05 transverse -->
 <div class="abs sec" style="left:36px;top:470px">05 · Transverse</div>
 <div class="box" style="left:36px;top:488px;width:200px;height:122px">
   <div class="t"><span class="logos"><img src="../assets/icons/githubactions.svg" alt="gha"></span><div>CI/CD<small>GitHub Actions · GHCR</small></div></div>
-  <p class="d m">ruff → pytest (25) → dvc repro → promote → docker build → test de fumée → images taguées par <b>SHA</b>. Retour arrière = image précédente.</p>
+  <p class="d m">ruff → pytest (32) → dvc repro → promote → 3 images de service + ui → test de fumée de la pile → GHCR, tag <b>&lt;service&gt;-&lt;sha&gt;</b>. Retour arrière service par service.</p>
 </div>
 <div class="box" style="left:246px;top:488px;width:200px;height:122px">
   <div class="t"><span class="logos"><img src="../assets/icons/prometheus.svg" alt="prometheus"><img src="../assets/icons/grafana.svg" alt="grafana"></span><div>Supervision<small>Prometheus 3.2 · Grafana 11.6</small></div></div>
-  <p class="d m">Latence p50/p95/p99, trafic, erreurs, fiabilité, loyer estimé. 3 alertes : p95 &gt; 300 ms, 5xx &gt; 2 %, hors domaine &gt; 20 %.</p>
+  <p class="d m">Latence p50/p95/p99, trafic, erreurs, fiabilité, loyer estimé. Chaque réplique découverte par DNS. 4 alertes : p95, 5xx, hors domaine, service arrêté.</p>
 </div>
 <div class="box" style="left:456px;top:488px;width:200px;height:122px">
   <div class="t"><span class="logos"><img src="../assets/icons/evidently.png" alt="evidently"></span><div>Dérive et qualité<small>Evidently 0.7 · KS Bonferroni</small></div></div>
@@ -162,11 +172,11 @@
 </div>
 <div class="box" style="left:666px;top:488px;width:200px;height:122px">
   <div class="t"><span class="logos"><img src="../assets/icons/si-jsonwebtokens.svg" alt="jwt"></span><div>Sécurité · loi 09-08<small>moindre privilège</small></div></div>
-  <p class="d m">Consentement explicite, droit à l'effacement (DELETE /me en cascade), secrets dans .env, ports sur 127.0.0.1, conteneurs non root.</p>
+  <p class="d m">JWT vérifié par chaque service, jeton interne entre services, effacement : DELETE /me purge l'historique, conteneurs non root.</p>
 </div>
 <div class="box" style="left:876px;top:488px;width:211px;height:122px">
-  <div class="t"><span class="logos"><img src="../assets/icons/docker.svg" alt="docker"></span><div>Plateforme locale<small>Docker Compose · 5 services</small></div></div>
-  <p class="d m">ui · api · db · prometheus · grafana, d'une seule commande. Image API : python:3.12-slim + bundle + migrations.</p>
+  <div class="t"><span class="logos"><img src="../assets/icons/docker.svg" alt="docker"></span><div>Plateforme locale<small>Docker Compose · 8 conteneurs</small></div></div>
+  <p class="d m">gateway · auth · estimation · history · ui · db · prometheus · grafana, d'une commande. Une image par service.</p>
 </div>
 
 <!-- ======================================================== flèches -->
@@ -189,18 +199,23 @@
   <path class="wire" d="M456 290 V298 H316 V304" marker-end="url(#ah)"/>
   <!-- MLflow → bundle (promotion) -->
   <path class="wire acc" d="M536 300 H564" marker-end="url(#ahA)"/>
-  <!-- bundle → API -->
-  <path class="wire acc" d="M816 298 H844" marker-end="url(#ahA)"/>
-  <!-- UI ↔ API -->
-  <path class="wire" d="M966 228 V244" marker-end="url(#ah)"/>
-  <!-- API → DB -->
-  <path class="wire" d="M966 350 V366" marker-end="url(#ah)"/>
-  <!-- feedback loop : DB → loyers réels -->
-  <path class="wire dash" d="M846 420 Q 826 452 796 452 H 230 Q 214 452 214 430 V 408 H 208" marker-end="url(#ahD)"/>
+  <!-- bundle → service estimation -->
+  <path class="wire acc" d="M816 385 H844" marker-end="url(#ahA)"/>
+  <!-- UI → passerelle -->
+  <path class="wire" d="M966 194 V204" marker-end="url(#ah)"/>
+  <!-- passerelle → history, auth -->
+  <path class="wire" d="M904 250 V262" marker-end="url(#ah)"/>
+  <path class="wire" d="M1028 250 V262" marker-end="url(#ah)"/>
+  <!-- history → estimation ; history → base ; auth → base -->
+  <path class="wire acc" d="M904 322 V334" marker-end="url(#ahA)"/>
+  <path class="wire" d="M950 322 L982 334" marker-end="url(#ah)"/>
+  <path class="wire" d="M1028 322 V334" marker-end="url(#ah)"/>
+  <!-- boucle des loyers réels : base → loyers réels -->
+  <path class="wire dash" d="M1028 434 V452 H 230 Q 214 452 214 430 V 408 H 208" marker-end="url(#ahD)"/>
 </svg>
 <div class="tag" style="left:526px;top:306px">promote</div>
 
-<div class="tag" style="left:820px;top:272px">image</div>
+<div class="tag" style="left:818px;top:362px">image</div>
 <div class="tag" style="left:470px;top:444px">loyers réels → MAE par version → réentraînement</div>
 
 <!-- ======================================================== chiffres clés -->
@@ -209,8 +224,8 @@
 <div class="kpi" style="left:342px"><b>0,53</b><span>ratio MAE / référence<br>objectif ≤ 0,80</span></div>
 <div class="kpi" style="left:495px"><b>80,2 %</b><span>couverture de<br>l'intervalle à 80 %</span></div>
 <div class="kpi" style="left:648px"><b>× 1,78</b><span>erreur des cas signalés<br>vs fiables (≥ 1,5)</span></div>
-<div class="kpi" style="left:801px"><b>166 ms</b><span>latence p95 de l'API<br>objectif &lt; 300 ms</span></div>
-<div class="kpi" style="left:954px;width:133px"><b>25</b><span>tests automatisés<br>CI verte</span></div>
+<div class="kpi" style="left:801px"><b>171 ms</b><span>latence p95 (passerelle)<br>objectif &lt; 300 ms</span></div>
+<div class="kpi" style="left:954px;width:133px"><b>32</b><span>tests automatisés<br>3 services + pilote Maroc</span></div>
 
 <footer>
   <span>LoyerLens · estimer, comparer, expliquer un loyer · EMSI S9 · Développement et déploiement d'applications intelligentes</span>
