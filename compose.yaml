@@ -1,3 +1,8 @@
+# LoyerLens en microservices : passerelle Nginx + 3 services FastAPI + interface + base + supervision.
+x-service-env: &service-env
+  JWT_SECRET: ${JWT_SECRET:?Définir JWT_SECRET dans .env (32 caractères min.)}
+  INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Définir INTERNAL_TOKEN dans .env (32 caractères min.)}
+
 services:
   db:
     image: postgres:16-alpine
@@ -10,25 +15,58 @@ services:
       test: ["CMD-SHELL", "pg_isready -U loyerlens -d loyerlens"]
       interval: 5s
       retries: 10
-  api:
-    image: ${API_IMAGE:-loyerlens-api:local}
-    build: .
+
+  auth:
+    image: ${AUTH_IMAGE:-loyerlens-auth:local}
+    build: {context: ., target: auth}
     environment:
-      DATABASE_URL: postgresql+psycopg://loyerlens:${POSTGRES_PASSWORD}@db:5432/loyerlens
-      JWT_SECRET: ${JWT_SECRET:?Définir JWT_SECRET dans .env (32 caractères min.)}
+      <<: *service-env
+      AUTH_DATABASE_URL: postgresql+psycopg://loyerlens:${POSTGRES_PASSWORD}@db:5432/loyerlens_auth
+      HISTORY_URL: http://history:8000
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       DB_AUTO_CREATE: "0"
-    ports: ["127.0.0.1:8000:8000"]
     depends_on:
       db: {condition: service_healthy}
+
+  estimation:
+    image: ${ESTIMATION_IMAGE:-loyerlens-estimation:local}
+    build: {context: ., target: estimation}
+    environment: *service-env
+
+  history:
+    image: ${HISTORY_IMAGE:-loyerlens-history:local}
+    build: {context: ., target: history}
+    environment:
+      <<: *service-env
+      HISTORY_DATABASE_URL: postgresql+psycopg://loyerlens:${POSTGRES_PASSWORD}@db:5432/loyerlens_history
+      ESTIMATION_URL: http://estimation:8000
+      DB_AUTO_CREATE: "0"
+    depends_on:
+      db: {condition: service_healthy}
+      estimation: {condition: service_healthy}
+
+  gateway:
+    image: nginx:1.27-alpine
+    volumes: ["./gateway/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      auth: {condition: service_healthy}
+      history: {condition: service_healthy}
+      estimation: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/health || exit 1"]
+      interval: 10s
+      retries: 6
+
   ui:
     image: ${UI_IMAGE:-loyerlens-ui:local}
     build: {context: ., dockerfile: Dockerfile.ui}
     environment:
-      API_URL: http://api:8000
+      API_URL: http://gateway:8000
     ports: ["127.0.0.1:8501:8501"]
-    depends_on: [api]
+    depends_on: [gateway]
+
   prometheus:
     image: prom/prometheus:v3.2.1
     command: ["--config.file=/etc/prometheus/prometheus.yml"]
@@ -37,7 +75,8 @@ services:
       - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prom-data:/prometheus
     ports: ["127.0.0.1:9090:9090"]
-    depends_on: [api]
+    depends_on: [auth, estimation, history]
+
   grafana:
     image: grafana/grafana:11.6.0
     environment:
@@ -51,6 +90,7 @@ services:
       - grafana-data:/var/lib/grafana
     ports: ["127.0.0.1:3000:3000"]
     depends_on: [prometheus]
+
 volumes:
   pg-data:
   prom-data:

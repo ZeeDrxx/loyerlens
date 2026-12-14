@@ -20,3 +20,4 @@ mlartifacts/
 *.log
 /artifacts/*.joblib
 /artifacts/manifest.json
+/data/maroc/

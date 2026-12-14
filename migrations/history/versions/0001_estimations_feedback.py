@@ -1,12 +1,12 @@
-"""Schéma initial : users, estimations, feedback
+"""Service historique : tables estimations et feedback (user_id sans clé étrangère : autre service)
 
-Revision ID: 0001
+Revision ID: history_0001
 Revises:
 """
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0001"
+revision = "history_0001"
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -14,19 +14,9 @@ depends_on = None
 
 def upgrade():
     op.create_table(
-        "users",
-        sa.Column("id", sa.String(36), primary_key=True),
-        sa.Column("email", sa.String(254), nullable=False),
-        sa.Column("password_hash", sa.String(255), nullable=False),
-        sa.Column("role", sa.String(20), nullable=False),
-        sa.Column("consent_at", sa.DateTime(), nullable=False),
-        sa.Column("created_at", sa.DateTime(), nullable=False),
-    )
-    op.create_index("ix_users_email", "users", ["email"], unique=True)
-    op.create_table(
         "estimations",
         sa.Column("id", sa.String(36), primary_key=True),
-        sa.Column("user_id", sa.String(36), sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
+        sa.Column("user_id", sa.String(36), nullable=False),
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.Column("model_version", sa.String(20), nullable=False),
         sa.Column("zone", sa.String(120), nullable=False),
@@ -55,4 +45,3 @@ def upgrade():
 def downgrade():
     op.drop_table("feedback")
     op.drop_table("estimations")
-    op.drop_table("users")

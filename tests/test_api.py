@@ -6,11 +6,49 @@ BODY = {"square_feet": 850, "bedrooms": 2, "bathrooms": 1, "latitude": 47.61, "l
         "has_photo": "Yes", "fee": False}
 
 
+ROUTES = [("/api/v1/auth", "auth"), ("/api/v1/me", "auth"), ("/api/v1/users", "auth"),
+          ("/api/v1/estimations", "history"), ("/api/v1/analytics", "history"),
+          ("/api/v1/model", "estimation"), ("/internal", None)]
+
+
+class Gateway:
+    """Reproduit le routage de la passerelle Nginx : un préfixe d'URL, un service."""
+
+    def __init__(self, clients):
+        self.clients = clients
+
+    def request(self, method, path, **kw):
+        service = next((s for prefix, s in ROUTES if path.startswith(prefix)), None)
+        if service is None:
+            raise AssertionError(f"{path} n'est pas exposé par la passerelle")
+        return self.clients[service].request(method, path, **kw)
+
+    def get(self, path, **kw):
+        return self.request("GET", path, **kw)
+
+    def post(self, path, **kw):
+        return self.request("POST", path, **kw)
+
+    def patch(self, path, **kw):
+        return self.request("PATCH", path, **kw)
+
+    def delete(self, path, **kw):
+        return self.request("DELETE", path, **kw)
+
+
 @pytest.fixture(scope="module")
-def client(estimator):
-    from loyer.api.main import app
-    with TestClient(app) as c:
-        yield c
+def services(estimator):
+    from loyer.services import auth, estimation, history
+    from loyer.services.common import Peers
+    with TestClient(auth.app) as a, TestClient(estimation.app) as e, TestClient(history.app) as h:
+        Peers.estimation, Peers.history = e, h  # appels entre services sans réseau
+        yield {"auth": a, "estimation": e, "history": h}
+    Peers.estimation = Peers.history = None
+
+
+@pytest.fixture(scope="module")
+def client(services):
+    return Gateway(services)
 
 
 def token(client, email, password="motdepasse-solide"):
@@ -20,10 +58,24 @@ def token(client, email, password="motdepasse-solide"):
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
-def test_health_ready_metrics(client):
-    assert client.get("/health").json() == {"status": "ok"}
-    assert client.get("/ready").json()["ready"] is True
-    assert "loyer_http_requests_total" in client.get("/metrics").text
+@pytest.mark.parametrize("name", ["auth", "estimation", "history"])
+def test_each_service_exposes_health_ready_metrics(services, name):
+    c = services[name]
+    assert c.get("/health").json() == {"status": "ok", "service": name}
+    assert c.get("/ready").json()["ready"] is True
+    assert "loyer_http_requests_total" in c.get("/metrics").text
+
+
+def test_internal_routes_need_the_internal_token(services):
+    assert services["history"].delete("/internal/users/x").status_code == 403
+    assert services["history"].delete("/internal/users/x", headers={"X-Internal-Token": "faux"}).status_code == 403
+
+
+def test_estimation_service_is_stateless_and_secured(services, client):
+    h = token(client, "direct@example.com")
+    assert services["estimation"].post("/api/v1/estimate", json=BODY).status_code == 401
+    r = services["estimation"].post("/api/v1/estimate", json=BODY, headers=h)
+    assert r.status_code == 200 and r.json()["model_version"]
 
 
 def test_register_requires_consent_and_strong_password(client):
@@ -90,12 +142,13 @@ def test_roles_protect_analytics(client):
 
 def test_delete_account_erases_history(client):
     h = token(client, "efface@example.com")
+    uid = client.get("/api/v1/me", headers=h).json()["id"]
     client.post("/api/v1/estimations", json=BODY, headers=h)
     assert client.delete("/api/v1/me", headers=h).status_code == 204
     assert client.get("/api/v1/me", headers=h).status_code == 401
-    from loyer.api.db import Estimation, SessionLocal
+    from loyer.services.history import Estimation, SessionLocal
     with SessionLocal() as s:
-        assert all(e.user.email != "efface@example.com" for e in s.query(Estimation).all())
+        assert s.query(Estimation).filter(Estimation.user_id == uid).count() == 0
 
 
 def test_model_endpoint(client):

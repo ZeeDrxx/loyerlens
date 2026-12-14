@@ -31,17 +31,19 @@ Documents :
 | Villes (n ≥ 30) pires que la référence | 1 sur 88 (Madison, WI) | — | 0 ❌ (analysé dans le rapport) |
 | États pires que la référence | 0 sur 37 | — | ✅ |
 
-La p95 de latence de `POST /api/v1/estimations` est mesurée par `scripts/load_test.py` (voir le rapport).
+La p95 de latence de `POST /api/v1/estimations` (passerelle → historique → estimation → base) est mesurée par `scripts/load_test.py` (voir le rapport).
 
 ## Architecture
 
 ```
-Hors ligne                    CI/CD (GitHub Actions)             En service (Docker Compose)
-UCI ─► validate ─► clean ─►   ruff ─► pytest ─► dvc repro ─►     ui (Streamlit) ─► api (FastAPI) ─► db (PostgreSQL)
-       (Pandera)   train ─►   promote ─► docker build ─►                              │  /metrics
-       MLflow ◄─── evaluate   GHCR (tag = SHA du commit)          prometheus ◄────────┘ ─► grafana
-       (registre, quality_gate, alias champion/previous)          loyers réels (feedback) ─► MAE par version
+Hors ligne                    CI/CD (GitHub Actions)               En service : microservices (Docker Compose)
+UCI ─► validate ─► clean ─►   ruff ─► pytest ─► dvc repro ─►       ui ─► gateway (Nginx) ─┬─► auth ────────► db : loyerlens_auth
+       (Pandera)   train ─►   promote ─► 3 images de service ─►                          ├─► history ─────► db : loyerlens_history
+       MLflow ◄─── evaluate   test de fumée de la pile ─► GHCR                           │      └─► estimation (sans état, ×N)
+       (registre, quality_gate, alias champion/previous)            prometheus ◄── /metrics de chaque service ─► grafana
 ```
+
+La passerelle est le seul point d'entrée. Chaque service a sa base (ou n'en a pas), vérifie lui-même le jeton JWT et se déploie seul. Le service d'estimation, sans état, se réplique : `docker compose up -d --scale estimation=3`. Les routes `/internal/*` (purge de l'historique à la suppression d'un compte) sont protégées par un jeton interne et jamais publiées par la passerelle.
 
 | Brique | Rôle |
 |---|---|
@@ -49,7 +51,9 @@ UCI ─► validate ─► clean ─►   ruff ─► pytest ─► dvc repro �
 | `loyer/model.py` | référence prix/pi², pipelines, intervalle conforme, comparables (BallTree haversine), OOD (kNN + Isolation Forest + plages + zone), SHAP |
 | `loyer/train.py` / `evaluate.py` / `promote.py` | comparaison sur la validation, test ouvert une seule fois, quality gate, promotion explicite |
 | `loyer/flow.py` | flux Prefect validate → clean → train → evaluate (aucune promotion automatique) |
-| `loyer/api/` | FastAPI : JWT (30 min), argon2, rôles utilisateur / analyste / admin, SQLAlchemy et Alembic, Prometheus |
+| `loyer/services/` | Microservices FastAPI : `auth` (comptes, JWT 30 min, argon2, rôles), `estimation` (modèle, sans état), `history` (estimations, loyers réels, analyses). Une base par service, Alembic, Prometheus |
+| `gateway/` | Passerelle Nginx : point d'entrée unique, routage par préfixe, limite de débit sur la connexion |
+| `loyer/maroc.py`, `docs/maroc/` | Pilote Maroc : contrat, protocole de collecte, entraînement et évaluation en dirhams |
 | `ui/app.py` | Streamlit et Folium : connexion, estimation, résultat, historique, vue analyste |
 | `loyer/monitor.py` | rapport de dérive Evidently et test KS avec correction de Bonferroni |
 
@@ -68,7 +72,8 @@ docker compose up -d --build
 | Service | URL |
 |---|---|
 | Interface | http://localhost:8501 |
-| API et documentation | http://localhost:8000/docs |
+| API (passerelle) | http://localhost:8000 |
+| Documentation par service | http://localhost:8000/docs/auth · /docs/estimation · /docs/history |
 | Prometheus | http://localhost:9090 |
 | Grafana (tableau « LoyerLens — service ») | http://localhost:3000 |
 
@@ -89,12 +94,12 @@ Le compte admin est créé au démarrage à partir de `ADMIN_EMAIL` et `ADMIN_PA
 
 ## Exploitation
 
-- **Retour arrière** : la CI publie une image par commit (`ghcr.io/zeedrxx/loyerlens:api-<sha>`). Pour revenir en arrière, on redéploie l'image précédente : `API_IMAGE=ghcr.io/zeedrxx/loyerlens:api-<sha précédent> docker compose up -d api`. Dans MLflow, l'alias `previous` garde la version d'avant.
+- **Retour arrière** : la CI publie une image par service et par commit (`ghcr.io/zeedrxx/loyerlens:estimation-<sha>`, `auth-<sha>`, `history-<sha>`, `ui-<sha>`). Pour revenir en arrière sur un seul service : `ESTIMATION_IMAGE=ghcr.io/zeedrxx/loyerlens:estimation-<sha précédent> docker compose up -d estimation`. Dans MLflow, l'alias `previous` garde la version d'avant.
 - **Alertes** (`monitoring/alerts.yml`) : p95 > 300 ms, plus de 2 % de 5xx, plus de 20 % d'estimations hors domaine.
 - **Dérive** : `python -m loyer.monitor [--current export.csv]` produit `reports/drift.html`. La qualité réelle se lit uniquement sur les loyers réels reçus (`/api/v1/analytics/feedback`).
 
 ## Données et licence
 
-Source : Apartment for Rent Classified, UCI Machine Learning Repository, 2019, DOI [10.24432/C5X623](https://doi.org/10.24432/C5X623), sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ce sont des annonces américaines de 2019 : les estimations sont indicatives et ne s'appliquent pas au marché marocain. Les données ne sont pas versionnées dans Git : `dvc repro` les télécharge.
+Source : Apartment for Rent Classified, UCI Machine Learning Repository, 2019, DOI [10.24432/C5X623](https://doi.org/10.24432/C5X623), sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ce sont des annonces américaines de décembre 2018 à décembre 2019 (déposées à l'UCI le 25/12/2019) : les estimations sont indicatives et ne s'appliquent pas au marché marocain. Le pilote Maroc ([protocole](docs/maroc/PROTOCOLE.md)) prépare un modèle en dirhams à partir d'annonces collectées sans données personnelles. Les données ne sont pas versionnées dans Git : `dvc repro` les télécharge.
 
 Code : licence MIT.

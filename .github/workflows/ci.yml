@@ -31,13 +31,23 @@ jobs:
         run: |
           VERSION=$(python -c 'import json; print(json.load(open("reports/candidate.json"))["version"])')
           python -m loyer.promote --version "$VERSION"
-      - run: docker build -t loyerlens-api:ci . && docker build -f Dockerfile.ui -t loyerlens-ui:ci .
-      - name: Test de fumée de l'image
+      - name: Construire une image par service
         run: |
-          docker run -d --name api -p 8000:8000 -e JWT_SECRET=$(python -c 'import secrets;print(secrets.token_hex(32))') \
-            -e DATABASE_URL=sqlite:////app/.state/ci.db -e DB_AUTO_CREATE=1 loyerlens-api:ci
-          for i in $(seq 1 30); do curl -fs localhost:8000/ready && break; sleep 2; done
+          for t in auth estimation history; do docker build --target $t -t loyerlens-$t:ci .; done
+          docker build -f Dockerfile.ui -t loyerlens-ui:ci .
+      - name: Test de fumée de la pile complète (passerelle + 3 services + PostgreSQL)
+        env:
+          AUTH_IMAGE: loyerlens-auth:ci
+          ESTIMATION_IMAGE: loyerlens-estimation:ci
+          HISTORY_IMAGE: loyerlens-history:ci
+          UI_IMAGE: loyerlens-ui:ci
+          GRAFANA_PASSWORD: ci-only
+        run: |
+          export POSTGRES_PASSWORD=$(openssl rand -hex 16) JWT_SECRET=$(openssl rand -hex 32) INTERNAL_TOKEN=$(openssl rand -hex 32)
+          docker compose up -d --no-build --wait gateway
+          curl -fs localhost:8000/ready
           python scripts/load_test.py --n 100
+          docker compose down -v
       - uses: actions/upload-artifact@v4
         with:
           name: evaluation
@@ -49,5 +59,6 @@ jobs:
         run: |
           REPO="ghcr.io/${GITHUB_REPOSITORY,,}"
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker tag loyerlens-api:ci "$REPO:api-${GITHUB_SHA}" && docker push "$REPO:api-${GITHUB_SHA}"
-          docker tag loyerlens-ui:ci "$REPO:ui-${GITHUB_SHA}" && docker push "$REPO:ui-${GITHUB_SHA}"
+          for t in auth estimation history ui; do
+            docker tag loyerlens-$t:ci "$REPO:$t-${GITHUB_SHA}" && docker push "$REPO:$t-${GITHUB_SHA}"
+          done

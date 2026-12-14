@@ -155,8 +155,8 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "sum(rate(loyer_http_requests_total[1m])) by (route)",
-     "legendFormat": "{{route}}",
+     "expr": "sum(rate(loyer_http_requests_total[1m])) by (service, route)",
+     "legendFormat": "{{service}} {{route}}",
      "datasource": {
       "type": "prometheus",
       "uid": "prometheus"

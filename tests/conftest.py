@@ -6,7 +6,9 @@ from pathlib import Path
 
 _TMP = Path(tempfile.mkdtemp(prefix="loyerlens-tests-"))
 os.environ.setdefault("JWT_SECRET", "test-secret-" + "x" * 40)
-os.environ["DATABASE_URL"] = f"sqlite:///{(_TMP / 'test.db').as_posix()}"
+os.environ.setdefault("INTERNAL_TOKEN", "internal-" + "y" * 40)
+os.environ["AUTH_DATABASE_URL"] = f"sqlite:///{(_TMP / 'auth.db').as_posix()}"
+os.environ["HISTORY_DATABASE_URL"] = f"sqlite:///{(_TMP / 'history.db').as_posix()}"
 os.environ["MODEL_PATH"] = str(_TMP / "champion.joblib")
 os.environ["REPORTS_DIR"] = str(_TMP / "reports")
 os.environ["ADMIN_EMAIL"] = "admin@example.com"

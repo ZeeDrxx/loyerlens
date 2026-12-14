@@ -16,3 +16,8 @@ groups:
         for: 30m
         labels: {severity: warning}
         annotations: {summary: "Plus de 20 % d'estimations hors domaine : dérive possible des saisies"}
+      - alert: ServiceIndisponible
+        expr: up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Le service {{ $labels.job }} ({{ $labels.instance }}) ne répond plus"}
