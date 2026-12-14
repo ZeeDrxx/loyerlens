@@ -102,4 +102,4 @@ Le compte admin est créé au démarrage à partir de `ADMIN_EMAIL` et `ADMIN_PA
 
 Source : Apartment for Rent Classified, UCI Machine Learning Repository, 2019, DOI [10.24432/C5X623](https://doi.org/10.24432/C5X623), sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ce sont des annonces américaines de décembre 2018 à décembre 2019 (déposées à l'UCI le 25/12/2019) : les estimations sont indicatives et ne s'appliquent pas au marché marocain. Le pilote Maroc ([protocole](docs/maroc/PROTOCOLE.md)) prépare un modèle en dirhams à partir d'annonces collectées sans données personnelles. Les données ne sont pas versionnées dans Git : `dvc repro` les télécharge.
 
-Code : licence MIT.
+Code : © 2026 Zayd Bentalha, Racha Kebiri, Hajar Zaitouni, sous licence [GNU AGPL v3](LICENSE). Vous pouvez utiliser, modifier et redistribuer le code ; si vous le modifiez et le proposez à d'autres, y compris comme service en ligne, vous devez publier vos modifications sous la même licence.
